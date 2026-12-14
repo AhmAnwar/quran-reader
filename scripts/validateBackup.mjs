@@ -72,20 +72,34 @@ try {
   assert.equal(okRes.backup.data.settings.reciterId, 'warsh-yassin-jazaery');
   assert.equal(okRes.backup.data.settings.backgroundPlayback, true);
   assert.equal(okRes.backup.data.settings.wakeLockMode, 'off');
+  assert.equal(okRes.backup.data.settings.prayerCalculationMethod, 5);
+  assert.equal(okRes.backup.data.settings.asrSchool, 0);
 
-  // 1b. New fields (backgroundPlayback + wakeLockMode) are preserved when provided
+  // 1b. New fields (backgroundPlayback, wakeLockMode, prayerCalculationMethod, asrSchool) are preserved when provided
   const withPlaybackOptions = structuredClone(validBackup);
   withPlaybackOptions.data.settings.backgroundPlayback = false;
   withPlaybackOptions.data.settings.wakeLockMode = 'during-audio';
+  withPlaybackOptions.data.settings.prayerCalculationMethod = 4;
+  withPlaybackOptions.data.settings.asrSchool = 1;
   const playbackRes = validateBackupPayload(withPlaybackOptions);
   assert.equal(playbackRes.ok, true);
   assert.equal(playbackRes.backup.data.settings.backgroundPlayback, false);
   assert.equal(playbackRes.backup.data.settings.wakeLockMode, 'during-audio');
+  assert.equal(playbackRes.backup.data.settings.prayerCalculationMethod, 4);
+  assert.equal(playbackRes.backup.data.settings.asrSchool, 1);
 
-  // 1c. Invalid wakeLockMode fails cleanly
+  // 1c. Invalid wakeLockMode / prayerCalculationMethod / asrSchool fail cleanly
   const badWakeLock = structuredClone(validBackup);
   badWakeLock.data.settings.wakeLockMode = 'invalid-mode';
   assert.equal(validateBackupPayload(badWakeLock).ok, false);
+
+  const badMethod = structuredClone(validBackup);
+  badMethod.data.settings.prayerCalculationMethod = 999;
+  assert.equal(validateBackupPayload(badMethod).ok, false);
+
+  const badSchool = structuredClone(validBackup);
+  badSchool.data.settings.asrSchool = 2;
+  assert.equal(validateBackupPayload(badSchool).ok, false);
 
   // 2. Fallback reciterId if saved reciter no longer exists
   const unknownReciterBackup = structuredClone(validBackup);

@@ -39,6 +39,9 @@ jobs:
       - name: Validate Media Session service
         run: npm run validate:media
 
+      - name: Validate Qibla math & countdown
+        run: npm run validate:qibla
+
       - name: Run ESLint
         run: npm run lint
 

@@ -37,6 +37,11 @@
   - يعتمد على ملف بيانات محلي مضبوط بالشكل (`src/data/adhkar.json`) يغطي **12 فئة مأثورة** (أذكار الصباح، المساء، النوم، الاستيقاظ، عقب الصلوات المكتوبة، المسجد، الخروج والدخول من المنزل، الطعام والشراب، السفر، الكرب والهم، والسنن اليومية كاللباس والوضوء وكفارة المجلس).
   - يعرض لكل ذكر: النص المشكول كاملًا، **عدد التكرار المأثور** بوضوح، و**المصدر أو الفضل المختصر** إن وُجد، مع بحث سريع مطبّع في الأذكار والفئات.
   - مستقل تمامًا عن المشغل الصوتي للقرآن وعن المفضلة وتتبع الحفظ.
+- **قسم مواقيت الصلاة واتجاه القبلة:**
+  - جلب المواقيت (الفجر، الشروق، الظهر، العصر، المغرب، العشاء) عبر [AlAdhan API](https://aladhan.com/prayer-times-api) سواء عبر تحديد الموقع التلقائي بالجلسة (`navigator.geolocation`) أو الإدخال اليدوي (المدينة والدولة بالعربية أو الإنجليزية عبر Geocoding، أو الإحداثيات المباشرة `lat/lon`).
+  - **خصوصية الموقع:** لا يُخزّن الموقع الجغرافي أو الإحداثيات في `localStorage` أو في النسخة الاحتياطية مطلقًا (يبقى في ذاكرة الجلسة الحالية فقط)، بينما تُحفظ تفضيلات **طريقة الحساب** و**مذهب صلاة العصر (الجمهور / الحنفي)** محليًا.
+  - إبراز الصلاة القادمة والعدّ التنازلي الحي (ساعات:دقائق:ثوانٍ) مع تنبيه لطيف داخل الصفحة عند دخول الوقت.
+  - حساب **اتجاه القبلة** بالصيغة الكروية (Great-Circle Initial Bearing) نحو الكعبة المشرفة (`21.4225° N, 39.8262° E`) مع بوصلة تفاعلية (`DeviceOrientationEvent` وطلب الإذن على iOS) ورسائل توضيحية لحالة المستشعر.
 
 ---
 
@@ -67,6 +72,7 @@
   - التفسير والترجمة: `ar.muyassar`، `ar.jalalayn`، و `en.sahih`
 - **بيانات الأربعين النووية:** ملف محلي مضبوط في `src/data/nawawi40.json` (42 حديثًا مع الراوي والمصدر/الدرجة ومعاني الكلمات) مع سكربت التحقق `scripts/validateNawawi.mjs`.
 - **بيانات الأذكار:** ملف محلي مضبوط في `src/data/adhkar.json` (12 فئة مأثورة و56 ذكرًا مشكولًا مع عدد التكرار والمصدر/الفضل) مع سكربت التحقق `scripts/validateAdhkar.mjs`.
+- **مواقيت الصلاة واتجاه القبلة:** [AlAdhan API](https://api.aladhan.com/v1) لمواقيت الصلاة، و[Open-Meteo Geocoding API](https://open-meteo.com/en/docs/geocoding-api) لحل إحداثيات المدن تلقائيًا لحساب القبلة في الذاكرة فقط.
 - **دليل القراء والروايات:** ملف [src/data/reciters.json](src/data/reciters.json) يضم 47 تلاوة معتمدة آية بآية مع سكربت التحقق الهيكلي وفحص الروابط الحية `scripts/validateReciters.mjs` (`--check-urls`).
 - **التلاوات الصوتية (آية بآية):**
   - المصدر الرئيسي: [EveryAyah](https://everyayah.com/)
@@ -92,6 +98,8 @@ npm run validate:nawawi
 npm run validate:adhkar
 npm run validate:reciters
 npm run validate:backup
+npm run validate:media
+npm run validate:qibla
 npm run type-check
 npm run lint
 
@@ -110,4 +118,4 @@ npm run build
 
 ## English Summary
 
-**Quran Reader** is a fast, static, RTL-first Arabic web application for reading the Holy Quran in Uthmani script, listening to verse-by-verse recitations, browsing Tafsir, reading **Al-Nawawi's 40 Hadiths with Word Meanings**, and reading **Daily Adhkar**. Built with **React, TypeScript (strict), Vite, and Tailwind CSS**, it features warm paper light mode & dark mode, Surah/Juz/Page navigation, quick jump, auto-saved reading progress, a persistent audio player with 6 reciters, playback speed control, single-ayah and range repeat modes for memorization, Arabic-normalized full-text search (with or without diacritics), Al-Muyassar / Al-Jalalayn Tafsir with optional Sahih International English translation, bookmarks, client-side caching via `IndexedDB` and `localStorage`, formatted text & dynamic-height `Canvas` PNG card sharing (Quran, Nawawi 40, Adhkar), JSON backup export/import with schema validation, resilient background playback via `Media Session API` & `Screen Wake Lock API` with smart network retry, a local-JSON (`src/data/nawawi40.json`) **Al-Nawawi 40 Hadiths** section, and a local-JSON (`src/data/adhkar.json`) **Adhkar** section covering 12 traditional categories with repeat counts, concise sources/virtues, and normalized search.
+**Quran Reader** is a fast, static, RTL-first Arabic web application for reading the Holy Quran in Uthmani script, listening to verse-by-verse recitations, browsing Tafsir, reading **Al-Nawawi's 40 Hadiths with Word Meanings**, and reading **Daily Adhkar**. Built with **React, TypeScript (strict), Vite, and Tailwind CSS**, it features warm paper light mode & dark mode, Surah/Juz/Page navigation, quick jump, auto-saved reading progress, a persistent audio player with 6 reciters, playback speed control, single-ayah and range repeat modes for memorization, Arabic-normalized full-text search (with or without diacritics), Al-Muyassar / Al-Jalalayn Tafsir with optional Sahih International English translation, bookmarks, client-side caching via `IndexedDB` and `localStorage`, formatted text & dynamic-height `Canvas` PNG card sharing (Quran, Nawawi 40, Adhkar), JSON backup export/import with schema validation, resilient background playback via `Media Session API` & `Screen Wake Lock API` with smart network retry, a privacy-first **Prayer Times & Qibla Compass** section powered by AlAdhan API (session-only location, persisted Fiqh method & Asr school, Great-Circle Qibla bearing & `DeviceOrientationEvent` compass), a local-JSON (`src/data/nawawi40.json`) **Al-Nawawi 40 Hadiths** section, and a local-JSON (`src/data/adhkar.json`) **Adhkar** section covering 12 traditional categories with repeat counts, concise sources/virtues, and normalized search.

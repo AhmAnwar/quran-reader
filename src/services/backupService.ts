@@ -1,4 +1,5 @@
 import { DEFAULT_RECITER_ID, getReciterById } from '../data/reciters';
+import { isValidPrayerMethodId } from '../data/prayerMethods';
 import { TOTAL_SURAHS } from '../data/surahMeta';
 import {
   BACKUP_APP_ID,
@@ -96,6 +97,20 @@ export function validateBackupPayload(raw: unknown): BackupValidationResult {
   ) {
     return { ok: false, error: 'خيار إبقاء الشاشة مضاءة (wakeLockMode) غير صالح.' };
   }
+  if (
+    settings.prayerCalculationMethod !== undefined &&
+    (typeof settings.prayerCalculationMethod !== 'number' ||
+      !isValidPrayerMethodId(settings.prayerCalculationMethod))
+  ) {
+    return { ok: false, error: 'معرّف طريقة حساب مواقيت الصلاة غير صالح.' };
+  }
+  if (
+    settings.asrSchool !== undefined &&
+    settings.asrSchool !== 0 &&
+    settings.asrSchool !== 1
+  ) {
+    return { ok: false, error: 'قيمة مذهب صلاة العصر (asrSchool) غير صالحة.' };
+  }
 
   const sanitizedSettings: UserSettings = {
     theme: settings.theme,
@@ -113,6 +128,12 @@ export function validateBackupPayload(raw: unknown): BackupValidationResult {
     wakeLockMode: VALID_WAKE_LOCK_MODES.includes(settings.wakeLockMode as WakeLockMode)
       ? (settings.wakeLockMode as WakeLockMode)
       : DEFAULT_SETTINGS.wakeLockMode,
+    prayerCalculationMethod:
+      typeof settings.prayerCalculationMethod === 'number' &&
+      isValidPrayerMethodId(settings.prayerCalculationMethod)
+        ? settings.prayerCalculationMethod
+        : DEFAULT_SETTINGS.prayerCalculationMethod,
+    asrSchool: settings.asrSchool === 1 ? 1 : 0,
   };
 
   // Validate bookmarks

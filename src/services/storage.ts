@@ -6,6 +6,11 @@ import type {
   WakeLockMode,
 } from '../types/quran';
 import { DEFAULT_RECITER_ID, getReciterById } from '../data/reciters';
+import {
+  DEFAULT_ASR_SCHOOL,
+  DEFAULT_PRAYER_METHOD_ID,
+  isValidPrayerMethodId,
+} from '../data/prayerMethods';
 
 const KEYS = {
   settings: 'quran_reader_settings_v1',
@@ -28,6 +33,8 @@ export const DEFAULT_SETTINGS: UserSettings = {
   showTranslationInTafsir: false,
   backgroundPlayback: true,
   wakeLockMode: 'off',
+  prayerCalculationMethod: DEFAULT_PRAYER_METHOD_ID,
+  asrSchool: DEFAULT_ASR_SCHOOL,
 };
 
 export const DEFAULT_REPEAT_SETTINGS: RepeatSettings = {
@@ -76,6 +83,12 @@ export const storageService = {
       wakeLockMode: VALID_WAKE_LOCK_MODES.includes(stored.wakeLockMode as WakeLockMode)
         ? (stored.wakeLockMode as WakeLockMode)
         : DEFAULT_SETTINGS.wakeLockMode,
+      prayerCalculationMethod:
+        typeof stored.prayerCalculationMethod === 'number' &&
+        isValidPrayerMethodId(stored.prayerCalculationMethod)
+          ? stored.prayerCalculationMethod
+          : DEFAULT_SETTINGS.prayerCalculationMethod,
+      asrSchool: stored.asrSchool === 1 ? 1 : 0,
     };
   },
 

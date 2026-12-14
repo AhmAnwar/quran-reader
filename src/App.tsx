@@ -7,6 +7,7 @@ import { SidebarIndex } from './components/layout/SidebarIndex';
 import { QuickJumpModal } from './components/navigation/QuickJumpModal';
 import { NawawiSection } from './components/nawawi/NawawiSection';
 import { AudioPlayerBar } from './components/player/AudioPlayerBar';
+import { PrayerSection } from './components/prayer/PrayerSection';
 import { ContinueReadingBanner } from './components/reader/ContinueReadingBanner';
 import { QuranReader } from './components/reader/QuranReader';
 import { SearchModal } from './components/search/SearchModal';
@@ -228,6 +229,10 @@ export default function App() {
           hasBottomAudioBar={showAudioPlayerBar}
           onShareDhikr={handleShareDhikr}
         />
+      )}
+
+      {activeSection === 'prayer' && (
+        <PrayerSection hasBottomAudioBar={showAudioPlayerBar} />
       )}
 
       {showAudioPlayerBar && (

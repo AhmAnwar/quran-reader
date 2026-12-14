@@ -16,7 +16,7 @@ import { useBookmarks } from '../../hooks/useBookmarks';
 import { useSettings } from '../../hooks/useSettings';
 import { toArabicDigits } from '../../utils/arabicNumbers';
 
-export type AppSection = 'quran' | 'nawawi' | 'adhkar';
+export type AppSection = 'quran' | 'nawawi' | 'adhkar' | 'prayer';
 
 interface HeaderProps {
   activeSection: AppSection;
@@ -41,6 +41,10 @@ const SECTION_META: Record<AppSection, { title: string; subtitle: string }> = {
     title: 'الأذكار',
     subtitle: 'أذكار الصباح والمساء والنوم والصلاة وسائر اليوم',
   },
+  prayer: {
+    title: 'الصلاة والقبلة',
+    subtitle: 'مواقيت الصلاة اليومية وحساب اتجاه القبلة بدقة',
+  },
 };
 
 export function Header({
@@ -56,19 +60,22 @@ export function Header({
   const { bookmarks } = useBookmarks();
 
   const meta = SECTION_META[activeSection];
+  const hasSidebar = activeSection !== 'prayer';
 
   return (
     <header className="sticky top-0 z-30 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 backdrop-blur">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-3 py-2.5 sm:px-5">
         <div className="flex items-center gap-2 sm:gap-3">
-          <button
-            type="button"
-            onClick={onOpenSidebar}
-            aria-label="فتح الفهرس"
-            className="inline-flex lg:hidden h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] hover:bg-[var(--bg-canvas)] transition-colors cursor-pointer"
-          >
-            <Menu className="h-5 w-5" />
-          </button>
+          {hasSidebar && (
+            <button
+              type="button"
+              onClick={onOpenSidebar}
+              aria-label="فتح الفهرس"
+              className="inline-flex lg:hidden h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] hover:bg-[var(--bg-canvas)] transition-colors cursor-pointer"
+            >
+              <Menu className="h-5 w-5" />
+            </button>
+          )}
 
           <div className="flex items-center gap-2">
             <div className="flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--accent-primary)] text-white shadow-sm">
@@ -76,8 +83,10 @@ export function Header({
                 <BookOpen className="h-5 w-5" />
               ) : activeSection === 'nawawi' ? (
                 <ScrollText className="h-5 w-5" />
-              ) : (
+              ) : activeSection === 'adhkar' ? (
                 <Sparkles className="h-5 w-5" />
+              ) : (
+                <Compass className="h-5 w-5" />
               )}
             </div>
             <div className="min-w-0">
@@ -98,7 +107,7 @@ export function Header({
             <button
               type="button"
               onClick={() => onChangeSection('quran')}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 lg:px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
                 activeSection === 'quran'
                   ? 'bg-[var(--bg-surface)] text-[var(--accent-primary)] shadow-xs'
                   : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
@@ -110,7 +119,7 @@ export function Header({
             <button
               type="button"
               onClick={() => onChangeSection('nawawi')}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 lg:px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
                 activeSection === 'nawawi'
                   ? 'bg-[var(--bg-surface)] text-[var(--accent-primary)] shadow-xs'
                   : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
@@ -122,7 +131,7 @@ export function Header({
             <button
               type="button"
               onClick={() => onChangeSection('adhkar')}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 lg:px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
                 activeSection === 'adhkar'
                   ? 'bg-[var(--bg-surface)] text-[var(--accent-primary)] shadow-xs'
                   : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
@@ -130,6 +139,18 @@ export function Header({
             >
               <Sparkles className="h-3.5 w-3.5" />
               <span>الأذكار</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => onChangeSection('prayer')}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                activeSection === 'prayer'
+                  ? 'bg-[var(--bg-surface)] text-[var(--accent-primary)] shadow-xs'
+                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+              }`}
+            >
+              <Compass className="h-3.5 w-3.5" />
+              <span>الصلاة والقبلة</span>
             </button>
           </nav>
         </div>
@@ -140,31 +161,31 @@ export function Header({
               <button
                 type="button"
                 onClick={onOpenQuickJump}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-2 text-xs sm:text-sm font-medium hover:border-[var(--accent-primary)]/40 transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 sm:px-2.5 py-2 text-xs sm:text-sm font-medium hover:border-[var(--accent-primary)]/40 transition-colors cursor-pointer"
                 title="الانتقال السريع إلى سورة أو آية أو صفحة"
               >
                 <Compass className="h-4 w-4 text-[var(--accent-primary)]" />
-                <span className="hidden lg:inline">انتقال سريع</span>
+                <span className="hidden xl:inline">انتقال سريع</span>
               </button>
 
               <button
                 type="button"
                 onClick={onOpenSearch}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-2 text-xs sm:text-sm font-medium hover:border-[var(--accent-primary)]/40 transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 sm:px-2.5 py-2 text-xs sm:text-sm font-medium hover:border-[var(--accent-primary)]/40 transition-colors cursor-pointer"
                 title="البحث في آيات القرآن الكريم"
               >
                 <Search className="h-4 w-4 text-[var(--accent-primary)]" />
-                <span className="hidden lg:inline">بحث</span>
+                <span className="hidden xl:inline">بحث</span>
               </button>
 
               <button
                 type="button"
                 onClick={onOpenBookmarks}
-                className="relative inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-2 text-xs sm:text-sm font-medium hover:border-[var(--accent-primary)]/40 transition-colors cursor-pointer"
+                className="relative inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 sm:px-2.5 py-2 text-xs sm:text-sm font-medium hover:border-[var(--accent-primary)]/40 transition-colors cursor-pointer"
                 title="الآيات المفضلة"
               >
                 <Bookmark className="h-4 w-4 text-[var(--accent-gold)]" />
-                <span className="hidden lg:inline">المفضلة</span>
+                <span className="hidden xl:inline">المفضلة</span>
                 {bookmarks.length > 0 && (
                   <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[var(--accent-primary)] px-1.5 text-[11px] font-bold text-white">
                     {toArabicDigits(bookmarks.length)}
@@ -185,30 +206,32 @@ export function Header({
             <span className="hidden xl:inline">نسخة احتياطية</span>
           </button>
 
-          <div
-            className="hidden sm:flex items-center gap-0.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-1.5 py-1"
-            aria-label="التحكم في حجم الخط"
-          >
-            <button
-              type="button"
-              onClick={decreaseFontSize}
-              aria-label="تصغير حجم الخط"
-              className="rounded-lg p-1.5 hover:bg-[var(--bg-surface)] transition-colors cursor-pointer"
+          {activeSection !== 'prayer' && (
+            <div
+              className="hidden sm:flex items-center gap-0.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-1.5 py-1"
+              aria-label="التحكم في حجم الخط"
             >
-              <Minus className="h-3.5 w-3.5" />
-            </button>
-            <span className="px-1.5 text-xs font-semibold tabular-nums">
-              {toArabicDigits(settings.fontSize)}
-            </span>
-            <button
-              type="button"
-              onClick={increaseFontSize}
-              aria-label="تكبير حجم الخط"
-              className="rounded-lg p-1.5 hover:bg-[var(--bg-surface)] transition-colors cursor-pointer"
-            >
-              <Plus className="h-3.5 w-3.5" />
-            </button>
-          </div>
+              <button
+                type="button"
+                onClick={decreaseFontSize}
+                aria-label="تصغير حجم الخط"
+                className="rounded-lg p-1.5 hover:bg-[var(--bg-surface)] transition-colors cursor-pointer"
+              >
+                <Minus className="h-3.5 w-3.5" />
+              </button>
+              <span className="px-1.5 text-xs font-semibold tabular-nums">
+                {toArabicDigits(settings.fontSize)}
+              </span>
+              <button
+                type="button"
+                onClick={increaseFontSize}
+                aria-label="تكبير حجم الخط"
+                className="rounded-lg p-1.5 hover:bg-[var(--bg-surface)] transition-colors cursor-pointer"
+              >
+                <Plus className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          )}
 
           <button
             type="button"
@@ -230,46 +253,58 @@ export function Header({
           </button>
         </div>
 
-        {/* Mobile/tablet section switcher row */}
+        {/* Mobile/tablet section switcher row (2x2 grid fits 390px cleanly) */}
         <nav
-          aria-label="التبديل بين القرآن والأربعين النووية والأذكار"
-          className="grid w-full grid-cols-3 gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-1 md:hidden"
+          aria-label="التبديل بين أقسام التطبيق"
+          className="grid w-full grid-cols-2 gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-1 md:hidden"
         >
           <button
             type="button"
             onClick={() => onChangeSection('quran')}
-            className={`inline-flex items-center justify-center gap-1 rounded-lg px-1.5 py-1.5 text-[11px] font-semibold transition-colors cursor-pointer ${
+            className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
               activeSection === 'quran'
                 ? 'bg-[var(--bg-surface)] text-[var(--accent-primary)] shadow-xs'
                 : 'text-[var(--text-secondary)]'
             }`}
           >
             <BookOpen className="h-3.5 w-3.5 shrink-0" />
-            <span className="truncate">القرآن الكريم</span>
+            <span>القرآن الكريم</span>
           </button>
           <button
             type="button"
             onClick={() => onChangeSection('nawawi')}
-            className={`inline-flex items-center justify-center gap-1 rounded-lg px-1.5 py-1.5 text-[11px] font-semibold transition-colors cursor-pointer ${
+            className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
               activeSection === 'nawawi'
                 ? 'bg-[var(--bg-surface)] text-[var(--accent-primary)] shadow-xs'
                 : 'text-[var(--text-secondary)]'
             }`}
           >
             <ScrollText className="h-3.5 w-3.5 shrink-0" />
-            <span className="truncate">الأربعون النووية</span>
+            <span>الأربعون النووية</span>
           </button>
           <button
             type="button"
             onClick={() => onChangeSection('adhkar')}
-            className={`inline-flex items-center justify-center gap-1 rounded-lg px-1.5 py-1.5 text-[11px] font-semibold transition-colors cursor-pointer ${
+            className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
               activeSection === 'adhkar'
                 ? 'bg-[var(--bg-surface)] text-[var(--accent-primary)] shadow-xs'
                 : 'text-[var(--text-secondary)]'
             }`}
           >
             <Sparkles className="h-3.5 w-3.5 shrink-0" />
-            <span className="truncate">الأذكار</span>
+            <span>الأذكار</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => onChangeSection('prayer')}
+            className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+              activeSection === 'prayer'
+                ? 'bg-[var(--bg-surface)] text-[var(--accent-primary)] shadow-xs'
+                : 'text-[var(--text-secondary)]'
+            }`}
+          >
+            <Compass className="h-3.5 w-3.5 shrink-0" />
+            <span>الصلاة والقبلة</span>
           </button>
         </nav>
       </div>

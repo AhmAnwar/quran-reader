@@ -30,6 +30,9 @@ jobs:
       - name: Validate Adhkar dataset
         run: npm run validate:adhkar
 
+      - name: Validate Reciters catalog
+        run: npm run validate:reciters
+
       - name: Run ESLint
         run: npm run lint
 

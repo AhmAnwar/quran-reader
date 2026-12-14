@@ -44,12 +44,20 @@ export interface ReaderCollection {
   ayahs: AyahData[];
 }
 
+export type RecitationRiwayah = 'حفص عن عاصم' | 'ورش عن نافع';
+
+export type RecitationStyle = 'مرتل' | 'مجود' | 'معلم';
+
 export interface Reciter {
   id: string;
   name: string;
+  riwayah: RecitationRiwayah;
+  recitationStyle: RecitationStyle;
+  bitrateLabel: string;
   style: string;
   everyAyahFolder: string;
   islamicNetworkEdition?: string;
+  featured?: boolean;
 }
 
 export interface ReadingProgress {

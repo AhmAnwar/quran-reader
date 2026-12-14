@@ -1,5 +1,5 @@
 import type { BookmarkItem, ReadingProgress, RepeatSettings, UserSettings } from '../types/quran';
-import { DEFAULT_RECITER_ID } from '../data/reciters';
+import { DEFAULT_RECITER_ID, getReciterById } from '../data/reciters';
 
 const KEYS = {
   settings: 'quran_reader_settings_v1',
@@ -48,6 +48,9 @@ export const storageService = {
     return {
       ...DEFAULT_SETTINGS,
       ...stored,
+      reciterId: getReciterById(
+        typeof stored.reciterId === 'string' ? stored.reciterId : DEFAULT_RECITER_ID,
+      ).id,
       fontSize:
         typeof stored.fontSize === 'number'
           ? Math.min(44, Math.max(18, stored.fontSize))

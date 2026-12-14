@@ -1,0 +1,448 @@
+[
+  {
+    "id": "alafasy",
+    "name": "مشاري راشد العفاسي",
+    "riwayah": "حفص عن عاصم",
+    "recitationStyle": "مرتل",
+    "bitrateLabel": "١٢٨ ك.ب",
+    "style": "حفص عن عاصم • مرتل",
+    "everyAyahFolder": "Alafasy_128kbps",
+    "islamicNetworkEdition": "ar.alafasy",
+    "featured": true
+  },
+  {
+    "id": "abdulbasit",
+    "name": "عبد الباسط عبد الصمد",
+    "riwayah": "حفص عن عاصم",
+    "recitationStyle": "مرتل",
+    "bitrateLabel": "١٩٢ ك.ب",
+    "style": "حفص عن عاصم • مرتل",
+    "everyAyahFolder": "Abdul_Basit_Murattal_192kbps",
+    "islamicNetworkEdition": "ar.abdulbasitmurattal",
+    "featured": true
+  },
+  {
+    "id": "husary",
+    "name": "محمود خليل الحصري",
+    "riwayah": "حفص عن عاصم",
+    "recitationStyle": "مرتل",
+    "bitrateLabel": "١٢٨ ك.ب",
+    "style": "حفص عن عاصم • مرتل",
+    "everyAyahFolder": "Husary_128kbps",
+    "islamicNetworkEdition": "ar.husary",
+    "featured": true
+  },
+  {
+    "id": "muaiqly",
+    "name": "ماهر المعيقلي",
+    "riwayah": "حفص عن عاصم",
+    "recitationStyle": "مرتل",
+    "bitrateLabel": "١٢٨ ك.ب",
+    "style": "حفص عن عاصم • مرتل",
+    "everyAyahFolder": "MaherAlMuaiqly128kbps",
+    "islamicNetworkEdition": "ar.mahermuaiqly",
+    "featured": true
+  },
+  {
+    "id": "ghamadi",
+    "name": "سعد الغامدي",
+    "riwayah": "حفص عن عاصم",
+    "recitationStyle": "مرتل",
+    "bitrateLabel": "٤٠ ك.ب",
+    "style": "حفص عن عاصم • مرتل",
+    "everyAyahFolder": "Ghamadi_40kbps",
+    "featured": true
+  },
+  {
+    "id": "dussary",
+    "name": "ياسر الدوسري",
+    "riwayah": "حفص عن عاصم",
+    "recitationStyle": "مرتل",
+    "bitrateLabel": "١٢٨ ك.ب",
+    "style": "حفص عن عاصم • مرتل",
+    "everyAyahFolder": "Yasser_Ad-Dussary_128kbps",
+    "featured": true
+  },
+  {
+    "id": "abdulbasit-mujawwad",
+    "name": "عبد الباسط عبد الصمد",
+    "riwayah": "حفص عن عاصم",
+    "recitationStyle": "مجود",
+    "bitrateLabel": "١٢٨ ك.ب",
+    "style": "حفص عن عاصم • مجود",
+    "everyAyahFolder": "Abdul_Basit_Mujawwad_128kbps"
+  },
+  {
+    "id": "husary-mujawwad",
+    "name": "محمود خليل الحصري",
+    "riwayah": "حفص عن عاصم",
+    "recitationStyle": "مجود",
+    "bitrateLabel": "١٢٨ ك.ب",
+    "style": "حفص عن عاصم • مجود",
+    "everyAyahFolder": "Husary_128kbps_Mujawwad",
+    "islamicNetworkEdition": "ar.husarymujawwad"
+  },
+  {
+    "id": "husary-muallim",
+    "name": "محمود خليل الحصري",
+    "riwayah": "حفص عن عاصم",
+    "recitationStyle": "معلم",
+    "bitrateLabel": "١٢٨ ك.ب",
+    "style": "حفص عن عاصم • معلم",
+    "everyAyahFolder": "Husary_Muallim_128kbps"
+  },
+  {
+    "id": "minshawy-murattal",
+    "name": "محمد صديق المنشاوي",
+    "riwayah": "حفص عن عاصم",
+    "recitationStyle": "مرتل",
+    "bitrateLabel": "١٢٨ ك.ب",
+    "style": "حفص عن عاصم • مرتل",
+    "everyAyahFolder": "Minshawy_Murattal_128kbps"
+  },
+  {
+    "id": "minshawy-mujawwad",
+    "name": "محمد صديق المنشاوي",
+    "riwayah": "حفص عن عاصم",
+    "recitationStyle": "مجود",
+    "bitrateLabel": "١٩٢ ك.ب",
+    "style": "حفص عن عاصم • مجود",
+    "everyAyahFolder": "Minshawy_Mujawwad_192kbps"
+  },
+  {
+    "id": "sudais",
+    "name": "عبد الرحمن السديس",
+    "riwayah": "حفص عن عاصم",
+    "recitationStyle": "مرتل",
+    "bitrateLabel": "١٩٢ ك.ب",
+    "style": "حفص عن عاصم • مرتل",
+    "everyAyahFolder": "Abdurrahmaan_As-Sudais_192kbps",
+    "islamicNetworkEdition": "ar.abdurrahmaansudais"
+  },
+  {
+    "id": "shuraym",
+    "name": "سعود الشريم",
+    "riwayah": "حفص عن عاصم",
+    "recitationStyle": "مرتل",
+    "bitrateLabel": "١٢٨ ك.ب",
+    "style": "حفص عن عاصم • مرتل",
+    "everyAyahFolder": "Saood_ash-Shuraym_128kbps",
+    "islamicNetworkEdition": "ar.saoodshuraym"
+  },
+  {
+    "id": "shaatree",
+    "name": "أبو بكر الشاطري",
+    "riwayah": "حفص عن عاصم",
+    "recitationStyle": "مرتل",
+    "bitrateLabel": "١٢٨ ك.ب",
+    "style": "حفص عن عاصم • مرتل",
+    "everyAyahFolder": "Abu_Bakr_Ash-Shaatree_128kbps",
+    "islamicNetworkEdition": "ar.shaatree"
+  },
+  {
+    "id": "ajamy",
+    "name": "أحمد بن علي العجمي",
+    "riwayah": "حفص عن عاصم",
+    "recitationStyle": "مرتل",
+    "bitrateLabel": "١٢٨ ك.ب",
+    "style": "حفص عن عاصم • مرتل",
+    "everyAyahFolder": "ahmed_ibn_ali_al_ajamy_128kbps",
+    "islamicNetworkEdition": "ar.ahmedajamy"
+  },
+  {
+    "id": "hudhaify",
+    "name": "علي بن عبد الرحمن الحذيفي",
+    "riwayah": "حفص عن عاصم",
+    "recitationStyle": "مرتل",
+    "bitrateLabel": "١٢٨ ك.ب",
+    "style": "حفص عن عاصم • مرتل",
+    "everyAyahFolder": "Hudhaify_128kbps",
+    "islamicNetworkEdition": "ar.hudhaify"
+  },
+  {
+    "id": "ayyoub",
+    "name": "محمد أيوب",
+    "riwayah": "حفص عن عاصم",
+    "recitationStyle": "مرتل",
+    "bitrateLabel": "١٢٨ ك.ب",
+    "style": "حفص عن عاصم • مرتل",
+    "everyAyahFolder": "Muhammad_Ayyoub_128kbps",
+    "islamicNetworkEdition": "ar.muhammadayyoub"
+  },
+  {
+    "id": "jibreel",
+    "name": "محمد جبريل",
+    "riwayah": "حفص عن عاصم",
+    "recitationStyle": "مرتل",
+    "bitrateLabel": "١٢٨ ك.ب",
+    "style": "حفص عن عاصم • مرتل",
+    "everyAyahFolder": "Muhammad_Jibreel_128kbps",
+    "islamicNetworkEdition": "ar.muhammadjibreel"
+  },
+  {
+    "id": "hani-rifai",
+    "name": "هاني الرفاعي",
+    "riwayah": "حفص عن عاصم",
+    "recitationStyle": "مرتل",
+    "bitrateLabel": "١٩٢ ك.ب",
+    "style": "حفص عن عاصم • مرتل",
+    "everyAyahFolder": "Hani_Rifai_192kbps",
+    "islamicNetworkEdition": "ar.hanirifai"
+  },
+  {
+    "id": "basfar",
+    "name": "عبد الله بصفر",
+    "riwayah": "حفص عن عاصم",
+    "recitationStyle": "مرتل",
+    "bitrateLabel": "١٩٢ ك.ب",
+    "style": "حفص عن عاصم • مرتل",
+    "everyAyahFolder": "Abdullah_Basfar_192kbps",
+    "islamicNetworkEdition": "ar.abdullahbasfar"
+  },
+  {
+    "id": "tablaway",
+    "name": "محمد محمود الطبلاوي",
+    "riwayah": "حفص عن عاصم",
+    "recitationStyle": "مرتل",
+    "bitrateLabel": "١٢٨ ك.ب",
+    "style": "حفص عن عاصم • مرتل",
+    "everyAyahFolder": "Mohammad_al_Tablaway_128kbps"
+  },
+  {
+    "id": "mustafa-ismail",
+    "name": "مصطفى إسماعيل",
+    "riwayah": "حفص عن عاصم",
+    "recitationStyle": "مجود",
+    "bitrateLabel": "٤٨ ك.ب",
+    "style": "حفص عن عاصم • مجود",
+    "everyAyahFolder": "Mustafa_Ismail_48kbps"
+  },
+  {
+    "id": "banna",
+    "name": "محمود علي البنا",
+    "riwayah": "حفص عن عاصم",
+    "recitationStyle": "مرتل",
+    "bitrateLabel": "٣٢ ك.ب",
+    "style": "حفص عن عاصم • مرتل",
+    "everyAyahFolder": "mahmoud_ali_al_banna_32kbps"
+  },
+  {
+    "id": "akhdar",
+    "name": "إبراهيم الأخضر",
+    "riwayah": "حفص عن عاصم",
+    "recitationStyle": "مرتل",
+    "bitrateLabel": "٣٢ ك.ب",
+    "style": "حفص عن عاصم • مرتل",
+    "everyAyahFolder": "Ibrahim_Akhdar_32kbps",
+    "islamicNetworkEdition": "ar.ibrahimakhbar"
+  },
+  {
+    "id": "bukhatir",
+    "name": "صلاح عبد الرحمن بو خاطر",
+    "riwayah": "حفص عن عاصم",
+    "recitationStyle": "مرتل",
+    "bitrateLabel": "١٢٨ ك.ب",
+    "style": "حفص عن عاصم • مرتل",
+    "everyAyahFolder": "Salaah_AbdulRahman_Bukhatir_128kbps"
+  },
+  {
+    "id": "qasim",
+    "name": "عبد المحسن القاسم",
+    "riwayah": "حفص عن عاصم",
+    "recitationStyle": "مرتل",
+    "bitrateLabel": "١٩٢ ك.ب",
+    "style": "حفص عن عاصم • مرتل",
+    "everyAyahFolder": "Muhsin_Al_Qasim_192kbps"
+  },
+  {
+    "id": "juhaynee",
+    "name": "عبد الله عواد الجهني",
+    "riwayah": "حفص عن عاصم",
+    "recitationStyle": "مرتل",
+    "bitrateLabel": "١٢٨ ك.ب",
+    "style": "حفص عن عاصم • مرتل",
+    "everyAyahFolder": "Abdullaah_3awwaad_Al-Juhaynee_128kbps"
+  },
+  {
+    "id": "budair",
+    "name": "صلاح البدير",
+    "riwayah": "حفص عن عاصم",
+    "recitationStyle": "مرتل",
+    "bitrateLabel": "١٢٨ ك.ب",
+    "style": "حفص عن عاصم • مرتل",
+    "everyAyahFolder": "Salah_Al_Budair_128kbps"
+  },
+  {
+    "id": "matroud",
+    "name": "عبد الله المطرود",
+    "riwayah": "حفص عن عاصم",
+    "recitationStyle": "مرتل",
+    "bitrateLabel": "١٢٨ ك.ب",
+    "style": "حفص عن عاصم • مرتل",
+    "everyAyahFolder": "Abdullah_Matroud_128kbps"
+  },
+  {
+    "id": "neana",
+    "name": "أحمد نعينع",
+    "riwayah": "حفص عن عاصم",
+    "recitationStyle": "مرتل",
+    "bitrateLabel": "١٢٨ ك.ب",
+    "style": "حفص عن عاصم • مرتل",
+    "everyAyahFolder": "Ahmed_Neana_128kbps"
+  },
+  {
+    "id": "abdulkareem",
+    "name": "محمد عبد الكريم",
+    "riwayah": "حفص عن عاصم",
+    "recitationStyle": "مرتل",
+    "bitrateLabel": "١٢٨ ك.ب",
+    "style": "حفص عن عاصم • مرتل",
+    "everyAyahFolder": "Muhammad_AbdulKareem_128kbps"
+  },
+  {
+    "id": "tunaiji",
+    "name": "خليفة الطنيجي",
+    "riwayah": "حفص عن عاصم",
+    "recitationStyle": "مرتل",
+    "bitrateLabel": "٦٤ ك.ب",
+    "style": "حفص عن عاصم • مرتل",
+    "everyAyahFolder": "khalefa_al_tunaiji_64kbps"
+  },
+  {
+    "id": "qahtanee",
+    "name": "خالد عبد الله القحطاني",
+    "riwayah": "حفص عن عاصم",
+    "recitationStyle": "مرتل",
+    "bitrateLabel": "١٩٢ ك.ب",
+    "style": "حفص عن عاصم • مرتل",
+    "everyAyahFolder": "Khaalid_Abdullaah_al-Qahtaanee_192kbps"
+  },
+  {
+    "id": "qatami",
+    "name": "ناصر القطامي",
+    "riwayah": "حفص عن عاصم",
+    "recitationStyle": "مرتل",
+    "bitrateLabel": "١٢٨ ك.ب",
+    "style": "حفص عن عاصم • مرتل",
+    "everyAyahFolder": "Nasser_Alqatami_128kbps"
+  },
+  {
+    "id": "suesy",
+    "name": "علي حجاج السويسي",
+    "riwayah": "حفص عن عاصم",
+    "recitationStyle": "مرتل",
+    "bitrateLabel": "١٢٨ ك.ب",
+    "style": "حفص عن عاصم • مرتل",
+    "everyAyahFolder": "Ali_Hajjaj_AlSuesy_128kbps"
+  },
+  {
+    "id": "sahl-yassin",
+    "name": "سهل ياسين",
+    "riwayah": "حفص عن عاصم",
+    "recitationStyle": "مرتل",
+    "bitrateLabel": "١٢٨ ك.ب",
+    "style": "حفص عن عاصم • مرتل",
+    "everyAyahFolder": "Sahl_Yassin_128kbps"
+  },
+  {
+    "id": "aziz-alili",
+    "name": "عزيز عليلي",
+    "riwayah": "حفص عن عاصم",
+    "recitationStyle": "مرتل",
+    "bitrateLabel": "١٢٨ ك.ب",
+    "style": "حفص عن عاصم • مرتل",
+    "everyAyahFolder": "aziz_alili_128kbps"
+  },
+  {
+    "id": "yaser-salamah",
+    "name": "ياسر سلامة",
+    "riwayah": "حفص عن عاصم",
+    "recitationStyle": "مرتل",
+    "bitrateLabel": "١٢٨ ك.ب",
+    "style": "حفص عن عاصم • مرتل",
+    "everyAyahFolder": "Yaser_Salamah_128kbps"
+  },
+  {
+    "id": "alaqimy",
+    "name": "أكرم العلاقمي",
+    "riwayah": "حفص عن عاصم",
+    "recitationStyle": "مرتل",
+    "bitrateLabel": "١٢٨ ك.ب",
+    "style": "حفص عن عاصم • مرتل",
+    "everyAyahFolder": "Akram_AlAlaqimy_128kbps"
+  },
+  {
+    "id": "ali-jaber",
+    "name": "علي جابر",
+    "riwayah": "حفص عن عاصم",
+    "recitationStyle": "مرتل",
+    "bitrateLabel": "٦٤ ك.ب",
+    "style": "حفص عن عاصم • مرتل",
+    "everyAyahFolder": "Ali_Jaber_64kbps"
+  },
+  {
+    "id": "fares-abbad",
+    "name": "فارس عباد",
+    "riwayah": "حفص عن عاصم",
+    "recitationStyle": "مرتل",
+    "bitrateLabel": "٦٤ ك.ب",
+    "style": "حفص عن عاصم • مرتل",
+    "everyAyahFolder": "Fares_Abbad_64kbps"
+  },
+  {
+    "id": "ayman-sowaid",
+    "name": "أيمن رشدي سويد",
+    "riwayah": "حفص عن عاصم",
+    "recitationStyle": "مرتل",
+    "bitrateLabel": "٦٤ ك.ب",
+    "style": "حفص عن عاصم • مرتل",
+    "everyAyahFolder": "Ayman_Sowaid_64kbps",
+    "islamicNetworkEdition": "ar.aymanswoaid"
+  },
+  {
+    "id": "parhizgar",
+    "name": "شهريار برهيزكار",
+    "riwayah": "حفص عن عاصم",
+    "recitationStyle": "مرتل",
+    "bitrateLabel": "٤٨ ك.ب",
+    "style": "حفص عن عاصم • مرتل",
+    "everyAyahFolder": "Parhizgar_48kbps",
+    "islamicNetworkEdition": "ar.parhizgar"
+  },
+  {
+    "id": "karim-mansoori",
+    "name": "كريم منصوري",
+    "riwayah": "حفص عن عاصم",
+    "recitationStyle": "مرتل",
+    "bitrateLabel": "٤٠ ك.ب",
+    "style": "حفص عن عاصم • مرتل",
+    "everyAyahFolder": "Karim_Mansoori_40kbps"
+  },
+  {
+    "id": "warsh-abdulbasit",
+    "name": "عبد الباسط عبد الصمد",
+    "riwayah": "ورش عن نافع",
+    "recitationStyle": "مرتل",
+    "bitrateLabel": "١٢٨ ك.ب",
+    "style": "ورش عن نافع • مرتل",
+    "everyAyahFolder": "warsh/warsh_Abdul_Basit_128kbps"
+  },
+  {
+    "id": "warsh-ibrahim-dosary",
+    "name": "إبراهيم الدوسري",
+    "riwayah": "ورش عن نافع",
+    "recitationStyle": "مرتل",
+    "bitrateLabel": "١٢٨ ك.ب",
+    "style": "ورش عن نافع • مرتل",
+    "everyAyahFolder": "warsh/warsh_ibrahim_aldosary_128kbps"
+  },
+  {
+    "id": "warsh-yassin-jazaery",
+    "name": "ياسين الجزائري",
+    "riwayah": "ورش عن نافع",
+    "recitationStyle": "مرتل",
+    "bitrateLabel": "٦٤ ك.ب",
+    "style": "ورش عن نافع • مرتل",
+    "everyAyahFolder": "warsh/warsh_yassin_al_jazaery_64kbps"
+  }
+]

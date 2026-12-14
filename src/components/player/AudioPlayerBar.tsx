@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import {
+  ChevronUp,
   Loader2,
   Pause,
   Play,
@@ -9,12 +10,13 @@ import {
   Volume2,
   X,
 } from 'lucide-react';
-import { RECITERS } from '../../data/reciters';
+import { getReciterById } from '../../data/reciters';
 import { useAudioPlayer } from '../../hooks/useAudioPlayer';
 import { useSettings } from '../../hooks/useSettings';
 import type { AyahData, PlaybackSpeed } from '../../types/quran';
 import { toArabicDigits } from '../../utils/arabicNumbers';
 import { formatDuration } from '../../utils/formatTime';
+import { ReciterPickerModal } from './ReciterPickerModal';
 import { RepeatModal } from './RepeatModal';
 
 const SPEED_OPTIONS: readonly PlaybackSpeed[] = [0.75, 1, 1.25, 1.5];
@@ -49,6 +51,9 @@ export function AudioPlayerBar({
   } = useAudioPlayer();
 
   const [repeatModalOpen, setRepeatModalOpen] = useState(false);
+  const [reciterModalOpen, setReciterModalOpen] = useState(false);
+
+  const activeReciter = getReciterById(settings.reciterId);
 
   const handlePrimaryPlay = () => {
     if (currentAyah) {
@@ -177,20 +182,24 @@ export function AudioPlayerBar({
             </button>
           </div>
 
-          {/* Reciter, Speed, Repeat & Close */}
+          {/* Reciter Picker Button, Speed, Repeat & Close */}
           <div className="flex w-full sm:w-auto items-center gap-1.5 sm:gap-2 flex-wrap justify-between sm:justify-end">
-            <select
-              aria-label="اختيار القارئ"
-              value={settings.reciterId}
-              onChange={(e) => setReciterId(e.target.value)}
-              className="max-w-36 sm:max-w-44 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1.5 text-xs font-medium focus:border-[var(--accent-primary)] focus:outline-none cursor-pointer"
+            <button
+              type="button"
+              onClick={() => setReciterModalOpen(true)}
+              aria-label={`اختيار القارئ: ${activeReciter.name} (${activeReciter.style})`}
+              className="inline-flex items-center gap-2 max-w-[195px] sm:max-w-64 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1.5 text-start hover:border-[var(--accent-primary)]/45 transition-colors cursor-pointer"
             >
-              {RECITERS.map((reciter) => (
-                <option key={reciter.id} value={reciter.id}>
-                  {reciter.name}
-                </option>
-              ))}
-            </select>
+              <div className="min-w-0 flex-1">
+                <p className="text-xs font-bold text-[var(--text-primary)] truncate">
+                  {activeReciter.name}
+                </p>
+                <p className="text-[10px] text-[var(--text-secondary)] truncate">
+                  {activeReciter.style}
+                </p>
+              </div>
+              <ChevronUp className="h-3.5 w-3.5 shrink-0 text-[var(--text-secondary)]" />
+            </button>
 
             <select
               aria-label="سرعة التشغيل"
@@ -240,6 +249,13 @@ export function AudioPlayerBar({
           </div>
         )}
       </div>
+
+      <ReciterPickerModal
+        isOpen={reciterModalOpen}
+        selectedReciterId={settings.reciterId}
+        onSelectReciter={setReciterId}
+        onClose={() => setReciterModalOpen(false)}
+      />
 
       <RepeatModal
         isOpen={repeatModalOpen}

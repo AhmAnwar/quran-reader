@@ -10,6 +10,7 @@
     "type-check": "tsc --noEmit",
     "validate:nawawi": "node scripts/validateNawawi.mjs",
     "validate:adhkar": "node scripts/validateAdhkar.mjs",
+    "validate:reciters": "node scripts/validateReciters.mjs",
     "lint": "eslint .",
     "preview": "vite preview"
   },

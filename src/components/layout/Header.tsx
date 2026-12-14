@@ -6,6 +6,7 @@ import {
   Minus,
   Moon,
   Plus,
+  ScrollText,
   Search,
   Sun,
 } from 'lucide-react';
@@ -13,7 +14,11 @@ import { useBookmarks } from '../../hooks/useBookmarks';
 import { useSettings } from '../../hooks/useSettings';
 import { toArabicDigits } from '../../utils/arabicNumbers';
 
+export type AppSection = 'quran' | 'nawawi';
+
 interface HeaderProps {
+  activeSection: AppSection;
+  onChangeSection: (section: AppSection) => void;
   onOpenSidebar: () => void;
   onOpenQuickJump: () => void;
   onOpenSearch: () => void;
@@ -21,6 +26,8 @@ interface HeaderProps {
 }
 
 export function Header({
+  activeSection,
+  onChangeSection,
   onOpenSidebar,
   onOpenQuickJump,
   onOpenSearch,
@@ -31,67 +38,108 @@ export function Header({
 
   return (
     <header className="sticky top-0 z-30 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 backdrop-blur">
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-2.5 sm:px-5">
-        <div className="flex items-center gap-2.5">
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-3 py-2.5 sm:px-5">
+        <div className="flex items-center gap-2 sm:gap-3">
           <button
             type="button"
             onClick={onOpenSidebar}
             aria-label="فتح الفهرس"
-            className="inline-flex lg:hidden h-10 w-10 items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] hover:bg-[var(--bg-canvas)] transition-colors cursor-pointer"
+            className="inline-flex lg:hidden h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] hover:bg-[var(--bg-canvas)] transition-colors cursor-pointer"
           >
             <Menu className="h-5 w-5" />
           </button>
 
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--accent-primary)] text-white shadow-sm">
-              <BookOpen className="h-5 w-5" />
+          <div className="flex items-center gap-2">
+            <div className="flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--accent-primary)] text-white shadow-sm">
+              {activeSection === 'quran' ? (
+                <BookOpen className="h-5 w-5" />
+              ) : (
+                <ScrollText className="h-5 w-5" />
+              )}
             </div>
             <div className="min-w-0">
               <h1 className="text-sm sm:text-base font-bold leading-tight truncate">
-                القرآن الكريم
+                {activeSection === 'quran' ? 'القرآن الكريم' : 'الأربعون النووية'}
               </h1>
-              <p className="hidden sm:block text-xs text-[var(--text-secondary)]">
-                قراءة بالرسم العثماني وتلاوة وتفسير
+              <p className="hidden md:block text-xs text-[var(--text-secondary)]">
+                {activeSection === 'quran'
+                  ? 'قراءة بالرسم العثماني وتلاوة وتفسير'
+                  : 'الأحاديث الـ ٤٢ مضبوطة بالشكل ومعاني الكلمات'}
               </p>
             </div>
           </div>
+
+          {/* Primary section switcher (desktop inline) */}
+          <nav
+            aria-label="الأقسام الرئيسية"
+            className="hidden md:flex items-center gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-1 ms-2"
+          >
+            <button
+              type="button"
+              onClick={() => onChangeSection('quran')}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                activeSection === 'quran'
+                  ? 'bg-[var(--bg-surface)] text-[var(--accent-primary)] shadow-xs'
+                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+              }`}
+            >
+              <BookOpen className="h-3.5 w-3.5" />
+              <span>القرآن الكريم</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => onChangeSection('nawawi')}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                activeSection === 'nawawi'
+                  ? 'bg-[var(--bg-surface)] text-[var(--accent-primary)] shadow-xs'
+                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+              }`}
+            >
+              <ScrollText className="h-3.5 w-3.5" />
+              <span>الأربعون النووية</span>
+            </button>
+          </nav>
         </div>
 
         <div className="flex items-center gap-1.5 sm:gap-2">
-          <button
-            type="button"
-            onClick={onOpenQuickJump}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-2 text-xs sm:text-sm font-medium hover:border-[var(--accent-primary)]/40 transition-colors cursor-pointer"
-            title="الانتقال السريع إلى سورة أو آية أو صفحة"
-          >
-            <Compass className="h-4 w-4 text-[var(--accent-primary)]" />
-            <span className="hidden md:inline">انتقال سريع</span>
-          </button>
+          {activeSection === 'quran' && (
+            <>
+              <button
+                type="button"
+                onClick={onOpenQuickJump}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-2 text-xs sm:text-sm font-medium hover:border-[var(--accent-primary)]/40 transition-colors cursor-pointer"
+                title="الانتقال السريع إلى سورة أو آية أو صفحة"
+              >
+                <Compass className="h-4 w-4 text-[var(--accent-primary)]" />
+                <span className="hidden lg:inline">انتقال سريع</span>
+              </button>
 
-          <button
-            type="button"
-            onClick={onOpenSearch}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-2 text-xs sm:text-sm font-medium hover:border-[var(--accent-primary)]/40 transition-colors cursor-pointer"
-            title="البحث في آيات القرآن الكريم"
-          >
-            <Search className="h-4 w-4 text-[var(--accent-primary)]" />
-            <span className="hidden md:inline">بحث</span>
-          </button>
+              <button
+                type="button"
+                onClick={onOpenSearch}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-2 text-xs sm:text-sm font-medium hover:border-[var(--accent-primary)]/40 transition-colors cursor-pointer"
+                title="البحث في آيات القرآن الكريم"
+              >
+                <Search className="h-4 w-4 text-[var(--accent-primary)]" />
+                <span className="hidden lg:inline">بحث</span>
+              </button>
 
-          <button
-            type="button"
-            onClick={onOpenBookmarks}
-            className="relative inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-2 text-xs sm:text-sm font-medium hover:border-[var(--accent-primary)]/40 transition-colors cursor-pointer"
-            title="الآيات المفضلة"
-          >
-            <Bookmark className="h-4 w-4 text-[var(--accent-gold)]" />
-            <span className="hidden md:inline">المفضلة</span>
-            {bookmarks.length > 0 && (
-              <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[var(--accent-primary)] px-1.5 text-[11px] font-bold text-white">
-                {toArabicDigits(bookmarks.length)}
-              </span>
-            )}
-          </button>
+              <button
+                type="button"
+                onClick={onOpenBookmarks}
+                className="relative inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-2 text-xs sm:text-sm font-medium hover:border-[var(--accent-primary)]/40 transition-colors cursor-pointer"
+                title="الآيات المفضلة"
+              >
+                <Bookmark className="h-4 w-4 text-[var(--accent-gold)]" />
+                <span className="hidden lg:inline">المفضلة</span>
+                {bookmarks.length > 0 && (
+                  <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[var(--accent-primary)] px-1.5 text-[11px] font-bold text-white">
+                    {toArabicDigits(bookmarks.length)}
+                  </span>
+                )}
+              </button>
+            </>
+          )}
 
           <div
             className="hidden sm:flex items-center gap-0.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-1.5 py-1"
@@ -100,7 +148,7 @@ export function Header({
             <button
               type="button"
               onClick={decreaseFontSize}
-              aria-label="تصغير حجم خط الآيات"
+              aria-label="تصغير حجم الخط"
               className="rounded-lg p-1.5 hover:bg-[var(--bg-surface)] transition-colors cursor-pointer"
             >
               <Minus className="h-3.5 w-3.5" />
@@ -111,7 +159,7 @@ export function Header({
             <button
               type="button"
               onClick={increaseFontSize}
-              aria-label="تكبير حجم خط الآيات"
+              aria-label="تكبير حجم الخط"
               className="rounded-lg p-1.5 hover:bg-[var(--bg-surface)] transition-colors cursor-pointer"
             >
               <Plus className="h-3.5 w-3.5" />
@@ -137,6 +185,37 @@ export function Header({
             )}
           </button>
         </div>
+
+        {/* Mobile/tablet section switcher row */}
+        <nav
+          aria-label="التبديل بين القرآن والأربعين النووية"
+          className="grid w-full grid-cols-2 gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-1 md:hidden"
+        >
+          <button
+            type="button"
+            onClick={() => onChangeSection('quran')}
+            className={`inline-flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+              activeSection === 'quran'
+                ? 'bg-[var(--bg-surface)] text-[var(--accent-primary)] shadow-xs'
+                : 'text-[var(--text-secondary)]'
+            }`}
+          >
+            <BookOpen className="h-3.5 w-3.5" />
+            <span>القرآن الكريم</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => onChangeSection('nawawi')}
+            className={`inline-flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+              activeSection === 'nawawi'
+                ? 'bg-[var(--bg-surface)] text-[var(--accent-primary)] shadow-xs'
+                : 'text-[var(--text-secondary)]'
+            }`}
+          >
+            <ScrollText className="h-3.5 w-3.5" />
+            <span>الأربعون النووية</span>
+          </button>
+        </nav>
       </div>
     </header>
   );

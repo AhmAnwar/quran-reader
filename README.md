@@ -22,6 +22,11 @@
   - محرك بحث نصي في كامل المصحف يدعم البحث **بالتشكيل أو بدون تشكيل** عبر تطبيع النص العربي (Arabic Normalization)، مع تجميع النتائج حسب السورة والآية.
   - درج **التفسير والترجمة** لعرض التفسير الميسر وتفسير الجلالين مع خيار إظهار الترجمة الإنجليزية (Sahih International).
   - **لوحة المفضلة** لحفظ الآيات والعودة إليها أو إدارتها، مدعومة بتخزين مؤقت سريع في `IndexedDB` وحفظ التفضيلات في `localStorage`.
+- **قسم الأربعون النووية مع معاني الكلمات (جديد في فرع `feat/nawawi-40`):**
+  - يضم **42 حديثًا** بالترقيم الكلاسيكي المتداول من ملف بيانات محلي مضبوط بالشكل (`src/data/nawawi40.json`) لسرعة التحميل الفورية دون الحاجة لاتصال خارجي.
+  - يعرض لكل حديث: النص الكامل مشكولًا، **الراوي**، **المصدر/الدرجة الحديثية**، وقائمة منظمة لـ **معاني الكلمات** أسفل كل حديث (`الكلمة ← معناها`).
+  - فهرس جانبي متجاوب للأحاديث الـ 42، وأزرار تنقل بين الحديث السابق والتالي، ومحرك بحث فوري في نصوص الأحاديث ومعاني الكلمات يدعم البحث بالتشكيل أو بدونه.
+  - معزول معماريًا عن المشغل الصوتي للقرآن الكريم وعن نظام المفضلة وتتبع الحفظ للحفاظ على تجربة قراءة نقية ومباشرة.
 
 ---
 
@@ -50,6 +55,7 @@
 - **النصوص القرآنية والتفسير والبيانات الوصفية:** [Al-Quran Cloud API v1](https://api.alquran.cloud/v1)
   - النصوص العثمانية والإملائية: `quran-uthmani` و `quran-simple-clean`
   - التفسير والترجمة: `ar.muyassar`، `ar.jalalayn`، و `en.sahih`
+- **بيانات الأربعين النووية:** ملف محلي مضبوط في `src/data/nawawi40.json` (42 حديثًا مع الراوي والمصدر/الدرجة ومعاني الكلمات) مع سكربت التحقق `scripts/validateNawawi.mjs`.
 - **التلاوات الصوتية (آية بآية):**
   - المصدر الرئيسي: [EveryAyah](https://everyayah.com/)
   - المصدر الاحتياطي: [Islamic Network CDN](https://cdn.islamic.network/)
@@ -69,16 +75,24 @@ npm install
 # 3. تشغيل خادم التطوير المحلي
 npm run dev
 
-# 4. فحص الأنواع وجودة الكود
+# 4. التحقق من بيانات الأربعين النووية، فحص الأنواع، وجودة الكود
+npm run validate:nawawi
 npm run type-check
 npm run lint
 
-# 5. بناء نسخة الإنتاج الثابتة (تُخرج في مجلد dist/)
+# 5. بناء نسخة الإنتاج الثابتة (تُخرج في مجلد dist/ مع المسار الفرعي /quran-reader/)
 npm run build
 ```
+
+### النشر على GitHub Pages
+
+تم ضبط المشروع في `vite.config.ts` على `base: '/quran-reader/'` مع إضافة مسار النشر التلقائي [deploy-pages.yml](.github/workflows/deploy-pages.yml):
+1. من إعدادات المستودع على GitHub انتقل إلى **Settings → Pages**.
+2. تحت **Build and deployment → Source** اختر **GitHub Actions** (بدلًا من Deploy from a branch).
+3. عند الدفع إلى فرع `main`، يُبنى التطبيق تلقائيًا ويُنشر محتوى `dist/` مباشرةً على `https://<USERNAME>.github.io/quran-reader/`.
 
 ---
 
 ## English Summary
 
-**Quran Reader** is a fast, static, RTL-first Arabic web application for reading the Holy Quran in Uthmani script, listening to verse-by-verse recitations, and browsing Tafsir. Built with **React, TypeScript (strict), Vite, and Tailwind CSS**, it features warm paper light mode & dark mode, Surah/Juz/Page navigation, quick jump, auto-saved reading progress, a persistent audio player with 6 reciters, playback speed control, single-ayah and range repeat modes for memorization, Arabic-normalized full-text search (with or without diacritics), Al-Muyassar / Al-Jalalayn Tafsir with optional Sahih International English translation, bookmarks, and client-side caching via `IndexedDB` and `localStorage`.
+**Quran Reader** is a fast, static, RTL-first Arabic web application for reading the Holy Quran in Uthmani script, listening to verse-by-verse recitations, browsing Tafsir, and reading **Al-Nawawi's 40 Hadiths with Word Meanings**. Built with **React, TypeScript (strict), Vite, and Tailwind CSS**, it features warm paper light mode & dark mode, Surah/Juz/Page navigation, quick jump, auto-saved reading progress, a persistent audio player with 6 reciters, playback speed control, single-ayah and range repeat modes for memorization, Arabic-normalized full-text search (with or without diacritics), Al-Muyassar / Al-Jalalayn Tafsir with optional Sahih International English translation, bookmarks, client-side caching via `IndexedDB` and `localStorage`, and a standalone local-JSON (`src/data/nawawi40.json`) **Al-Nawawi 40 Hadiths** section (`feat/nawawi-40`) with narrator, source/grade, structured word meanings, and normalized search.

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { storageService } from '../services/storage';
-import type { PlaybackSpeed, ThemeMode, UserSettings } from '../types/quran';
+import type { PlaybackSpeed, ThemeMode, UserSettings, WakeLockMode } from '../types/quran';
 import { SettingsContext } from './settingsStore';
 
 const MIN_FONT_SIZE = 20;
@@ -62,6 +62,14 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     setSettings((prev) => ({ ...prev, showTranslationInTafsir }));
   }, []);
 
+  const setBackgroundPlayback = useCallback((backgroundPlayback: boolean) => {
+    setSettings((prev) => ({ ...prev, backgroundPlayback }));
+  }, []);
+
+  const setWakeLockMode = useCallback((wakeLockMode: WakeLockMode) => {
+    setSettings((prev) => ({ ...prev, wakeLockMode }));
+  }, []);
+
   const replaceSettings = useCallback((next: UserSettings) => {
     setSettings(next);
   }, []);
@@ -78,6 +86,8 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
         setReciterId,
         setPlaybackSpeed,
         setShowTranslationInTafsir,
+        setBackgroundPlayback,
+        setWakeLockMode,
         replaceSettings,
       }}
     >

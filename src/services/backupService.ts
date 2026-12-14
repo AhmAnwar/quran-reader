@@ -13,11 +13,17 @@ import type {
   RepeatCountOption,
   RepeatSettings,
   UserSettings,
+  WakeLockMode,
 } from '../types/quran';
 import { DEFAULT_REPEAT_SETTINGS, DEFAULT_SETTINGS, storageService } from './storage';
 
 const VALID_SPEEDS: readonly PlaybackSpeed[] = [0.75, 1, 1.25, 1.5];
 const VALID_REPEAT_COUNTS: readonly RepeatCountOption[] = [1, 3, 5, 'infinite'];
+const VALID_WAKE_LOCK_MODES: readonly WakeLockMode[] = [
+  'off',
+  'during-audio',
+  'always-reading',
+];
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -78,6 +84,18 @@ export function validateBackupPayload(raw: unknown): BackupValidationResult {
   ) {
     return { ok: false, error: 'خيار عرض الترجمة في التفسير غير صالح.' };
   }
+  if (
+    settings.backgroundPlayback !== undefined &&
+    typeof settings.backgroundPlayback !== 'boolean'
+  ) {
+    return { ok: false, error: 'خيار استمرار التلاوة في الخلفية غير صالح.' };
+  }
+  if (
+    settings.wakeLockMode !== undefined &&
+    !VALID_WAKE_LOCK_MODES.includes(settings.wakeLockMode as WakeLockMode)
+  ) {
+    return { ok: false, error: 'خيار إبقاء الشاشة مضاءة (wakeLockMode) غير صالح.' };
+  }
 
   const sanitizedSettings: UserSettings = {
     theme: settings.theme,
@@ -88,6 +106,13 @@ export function validateBackupPayload(raw: unknown): BackupValidationResult {
       typeof settings.showTranslationInTafsir === 'boolean'
         ? settings.showTranslationInTafsir
         : DEFAULT_SETTINGS.showTranslationInTafsir,
+    backgroundPlayback:
+      typeof settings.backgroundPlayback === 'boolean'
+        ? settings.backgroundPlayback
+        : DEFAULT_SETTINGS.backgroundPlayback,
+    wakeLockMode: VALID_WAKE_LOCK_MODES.includes(settings.wakeLockMode as WakeLockMode)
+      ? (settings.wakeLockMode as WakeLockMode)
+      : DEFAULT_SETTINGS.wakeLockMode,
   };
 
   // Validate bookmarks

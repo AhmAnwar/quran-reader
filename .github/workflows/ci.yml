@@ -36,6 +36,9 @@ jobs:
       - name: Validate Backup schema
         run: npm run validate:backup
 
+      - name: Validate Media Session service
+        run: npm run validate:media
+
       - name: Run ESLint
         run: npm run lint
 

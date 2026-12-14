@@ -12,6 +12,7 @@
     "validate:adhkar": "node scripts/validateAdhkar.mjs",
     "validate:reciters": "node scripts/validateReciters.mjs",
     "validate:backup": "node scripts/validateBackup.mjs",
+    "validate:media": "node scripts/validateMediaSession.mjs",
     "lint": "eslint .",
     "preview": "vite preview"
   },

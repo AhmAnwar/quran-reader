@@ -70,6 +70,22 @@ try {
   assert.equal(okRes.ok, true);
   assert.equal(okRes.backup.data.bookmarks.length, 1);
   assert.equal(okRes.backup.data.settings.reciterId, 'warsh-yassin-jazaery');
+  assert.equal(okRes.backup.data.settings.backgroundPlayback, true);
+  assert.equal(okRes.backup.data.settings.wakeLockMode, 'off');
+
+  // 1b. New fields (backgroundPlayback + wakeLockMode) are preserved when provided
+  const withPlaybackOptions = structuredClone(validBackup);
+  withPlaybackOptions.data.settings.backgroundPlayback = false;
+  withPlaybackOptions.data.settings.wakeLockMode = 'during-audio';
+  const playbackRes = validateBackupPayload(withPlaybackOptions);
+  assert.equal(playbackRes.ok, true);
+  assert.equal(playbackRes.backup.data.settings.backgroundPlayback, false);
+  assert.equal(playbackRes.backup.data.settings.wakeLockMode, 'during-audio');
+
+  // 1c. Invalid wakeLockMode fails cleanly
+  const badWakeLock = structuredClone(validBackup);
+  badWakeLock.data.settings.wakeLockMode = 'invalid-mode';
+  assert.equal(validateBackupPayload(badWakeLock).ok, false);
 
   // 2. Fallback reciterId if saved reciter no longer exists
   const unknownReciterBackup = structuredClone(validBackup);

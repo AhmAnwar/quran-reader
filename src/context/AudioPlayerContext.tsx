@@ -5,14 +5,25 @@ import {
   useState,
   type ReactNode,
 } from 'react';
+import { getReciterById } from '../data/reciters';
 import { TOTAL_SURAHS } from '../data/surahMeta';
 import { useBookmarks } from '../hooks/useBookmarks';
+import { usePlaybackResilience } from '../hooks/usePlaybackResilience';
 import { useSettings } from '../hooks/useSettings';
 import { buildAyahAudioUrls } from '../services/audioService';
+import {
+  bindMediaSessionHandlers,
+  clearMediaSessionHandlers,
+  updateMediaSessionMetadata,
+  updateMediaSessionPlaybackState,
+  updateMediaSessionPosition,
+} from '../services/mediaSessionService';
 import { fetchCollection } from '../services/quranApi';
 import { storageService } from '../services/storage';
 import type { AyahData, RepeatSettings } from '../types/quran';
 import { AudioPlayerContext } from './audioPlayerStore';
+
+const RETRY_DELAYS_MS = [1500, 3000, 6000] as const;
 
 export function AudioPlayerProvider({ children }: { children: ReactNode }) {
   const { settings } = useSettings();
@@ -21,7 +32,15 @@ export function AudioPlayerProvider({ children }: { children: ReactNode }) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const fallbackAttemptedRef = useRef(false);
   const fallbackUrlRef = useRef<string | null>(null);
+  const primaryUrlRef = useRef<string | null>(null);
   const surahChangeCbRef = useRef<((surahNumber: number) => void) | null>(null);
+
+  const userPausedRef = useRef(true);
+  const retryCountRef = useRef(0);
+  const retryTimerRef = useRef<number | null>(null);
+  const waitingForOnlineRef = useRef(false);
+  const isRetryingRef = useRef(false);
+  const resumePositionRef = useRef(0);
 
   const [currentAyah, setCurrentAyah] = useState<AyahData | null>(null);
   const [queue, setQueue] = useState<AyahData[]>([]);
@@ -30,18 +49,29 @@ export function AudioPlayerProvider({ children }: { children: ReactNode }) {
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
   const [audioError, setAudioError] = useState<string | null>(null);
+  const [systemPaused, setSystemPaused] = useState(false);
+  const [isRetrying, setIsRetrying] = useState(false);
+  const [resilienceNotice, setResilienceNotice] = useState<string | null>(null);
+
   const [repeatSettings, setRepeatSettings] = useState<RepeatSettings>(() =>
     storageService.getRepeatSettings(),
   );
   const [currentRepeatIteration, setCurrentRepeatIteration] = useState(1);
 
-  // Refs for fresh access inside HTMLAudioElement event handlers
+  const { wakeLockStatus, wakeLockNotice, clearWakeLockNotice } =
+    usePlaybackResilience({
+      wakeLockMode: settings.wakeLockMode,
+      isPlaying,
+    });
+
+  // Refs for fresh access inside HTMLAudioElement and window event handlers
   const currentAyahRef = useRef<AyahData | null>(null);
   const queueRef = useRef<AyahData[]>([]);
   const repeatRef = useRef<RepeatSettings>(repeatSettings);
   const repeatIterationRef = useRef<number>(1);
   const speedRef = useRef(settings.playbackSpeed);
   const reciterIdRef = useRef(settings.reciterId);
+  const backgroundPlaybackRef = useRef(settings.backgroundPlayback);
 
   currentAyahRef.current = currentAyah;
   queueRef.current = queue;
@@ -49,6 +79,18 @@ export function AudioPlayerProvider({ children }: { children: ReactNode }) {
   repeatIterationRef.current = currentRepeatIteration;
   speedRef.current = settings.playbackSpeed;
   reciterIdRef.current = settings.reciterId;
+  backgroundPlaybackRef.current = settings.backgroundPlayback;
+
+  const clearPendingRetry = useCallback(() => {
+    if (retryTimerRef.current !== null) {
+      window.clearTimeout(retryTimerRef.current);
+      retryTimerRef.current = null;
+    }
+    retryCountRef.current = 0;
+    waitingForOnlineRef.current = false;
+    isRetryingRef.current = false;
+    setIsRetrying(false);
+  }, []);
 
   useEffect(() => {
     storageService.saveRepeatSettings(repeatSettings);
@@ -58,6 +100,12 @@ export function AudioPlayerProvider({ children }: { children: ReactNode }) {
     (ayah: AyahData, nextQueue?: AyahData[]) => {
       const audio = audioRef.current;
       if (!audio) return;
+
+      clearPendingRetry();
+      userPausedRef.current = false;
+      resumePositionRef.current = 0;
+      setSystemPaused(false);
+      setResilienceNotice(null);
 
       if (nextQueue && nextQueue.length > 0) {
         setQueue(nextQueue);
@@ -72,6 +120,7 @@ export function AudioPlayerProvider({ children }: { children: ReactNode }) {
       );
 
       fallbackAttemptedRef.current = false;
+      primaryUrlRef.current = urls.primary;
       fallbackUrlRef.current = urls.fallback;
 
       setCurrentAyah(ayah);
@@ -96,13 +145,38 @@ export function AudioPlayerProvider({ children }: { children: ReactNode }) {
         setIsBuffering(false);
       });
     },
-    [updateProgress],
+    [clearPendingRetry, updateProgress],
   );
+
+  // Sync Media Session metadata on ayah or reciter changes
+  useEffect(() => {
+    if (!settings.backgroundPlayback) {
+      updateMediaSessionMetadata(null, getReciterById(settings.reciterId));
+      updateMediaSessionPlaybackState('none');
+      return;
+    }
+    const reciter = getReciterById(settings.reciterId);
+    updateMediaSessionMetadata(currentAyah, reciter);
+  }, [currentAyah, settings.reciterId, settings.backgroundPlayback]);
+
+  // Sync Media Session playbackState
+  useEffect(() => {
+    if (!settings.backgroundPlayback || !currentAyah) {
+      updateMediaSessionPlaybackState('none');
+      return;
+    }
+    updateMediaSessionPlaybackState(isPlaying ? 'playing' : 'paused');
+  }, [isPlaying, currentAyah, settings.backgroundPlayback]);
 
   // Apply speed dynamically
   useEffect(() => {
     if (audioRef.current) {
       audioRef.current.playbackRate = settings.playbackSpeed;
+      updateMediaSessionPosition(
+        audioRef.current.duration,
+        audioRef.current.currentTime,
+        settings.playbackSpeed,
+      );
     }
   }, [settings.playbackSpeed]);
 
@@ -116,6 +190,7 @@ export function AudioPlayerProvider({ children }: { children: ReactNode }) {
     const audio = audioRef.current;
     if (!ayah || !audio) return;
 
+    clearPendingRetry();
     const wasPlaying = !audio.paused;
     const urls = buildAyahAudioUrls(
       settings.reciterId,
@@ -124,17 +199,19 @@ export function AudioPlayerProvider({ children }: { children: ReactNode }) {
       ayah.number,
     );
     fallbackAttemptedRef.current = false;
+    primaryUrlRef.current = urls.primary;
     fallbackUrlRef.current = urls.fallback;
     audio.src = urls.primary;
     audio.playbackRate = speedRef.current;
     if (wasPlaying) {
+      userPausedRef.current = false;
       setIsBuffering(true);
       void audio.play().catch(() => {
         setIsPlaying(false);
         setIsBuffering(false);
       });
     }
-  }, [settings.reciterId]);
+  }, [settings.reciterId, clearPendingRetry]);
 
   const advanceToAdjacentAyah = useCallback(
     async (direction: 1 | -1) => {
@@ -156,6 +233,7 @@ export function AudioPlayerProvider({ children }: { children: ReactNode }) {
       // Cross surah boundary
       const targetSurah = active.surahNumber + direction;
       if (targetSurah < 1 || targetSurah > TOTAL_SURAHS) {
+        userPausedRef.current = true;
         setIsPlaying(false);
         return;
       }
@@ -164,6 +242,7 @@ export function AudioPlayerProvider({ children }: { children: ReactNode }) {
         setIsBuffering(true);
         const nextSurahCollection = await fetchCollection('surah', targetSurah);
         if (nextSurahCollection.ayahs.length === 0) {
+          userPausedRef.current = true;
           setIsPlaying(false);
           setIsBuffering(false);
           return;
@@ -175,13 +254,84 @@ export function AudioPlayerProvider({ children }: { children: ReactNode }) {
         surahChangeCbRef.current?.(targetSurah);
         loadAndPlayAyah(nextAyah, nextSurahCollection.ayahs);
       } catch {
+        waitingForOnlineRef.current = true;
         setAudioError('تعذر تحميل السورة التالية للتشغيل التلقائي.');
+        setResilienceNotice('تعذر تحميل السورة التالية — سيتم الاستئناف عند استقرار الاتصال.');
         setIsPlaying(false);
         setIsBuffering(false);
       }
     },
     [loadAndPlayAyah],
   );
+
+  // Bounded smart retry with exponential backoff + fallback CDN
+  const scheduleSmartRetry = useCallback(() => {
+    const audio = audioRef.current;
+    const active = currentAyahRef.current;
+    if (!audio || !active || userPausedRef.current) return;
+
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      waitingForOnlineRef.current = true;
+      isRetryingRef.current = false;
+      setIsRetrying(false);
+      setIsPlaying(false);
+      setIsBuffering(false);
+      setResilienceNotice('انقطع الاتصال بالإنترنت — ستُستأنف التلاوة تلقائيًا فور عودة الاتصال.');
+      return;
+    }
+
+    if (retryCountRef.current >= RETRY_DELAYS_MS.length) {
+      waitingForOnlineRef.current = true;
+      isRetryingRef.current = false;
+      setIsRetrying(false);
+      setIsPlaying(false);
+      setIsBuffering(false);
+      setAudioError('تعذر تشغيل ملف التلاوة لهذه الآية بعد عدة محاولات.');
+      setResilienceNotice('تعذر التحميل — اضغط استئناف عند استقرار الاتصال.');
+      return;
+    }
+
+    if (retryTimerRef.current !== null) {
+      return;
+    }
+
+    const attemptIndex = retryCountRef.current;
+    const delayMs = RETRY_DELAYS_MS[attemptIndex];
+    retryCountRef.current += 1;
+    isRetryingRef.current = true;
+    setIsRetrying(true);
+    setResilienceNotice('جاري محاولة استعادة اتصال التلاوة...');
+
+    if (Number.isFinite(audio.currentTime) && audio.currentTime > 0.5) {
+      resumePositionRef.current = audio.currentTime;
+    }
+
+    retryTimerRef.current = window.setTimeout(() => {
+      retryTimerRef.current = null;
+      const currentAudio = audioRef.current;
+      if (!currentAudio || userPausedRef.current || !currentAyahRef.current) {
+        isRetryingRef.current = false;
+        setIsRetrying(false);
+        return;
+      }
+
+      // On first failure, try fallback CDN if available; otherwise retry primary URL
+      if (!fallbackAttemptedRef.current && fallbackUrlRef.current) {
+        fallbackAttemptedRef.current = true;
+        currentAudio.src = fallbackUrlRef.current;
+      } else if (primaryUrlRef.current) {
+        currentAudio.src = primaryUrlRef.current;
+      }
+
+      currentAudio.playbackRate = speedRef.current;
+      currentAudio.load();
+      void currentAudio.play().catch((err: unknown) => {
+        if (err instanceof DOMException && err.name === 'AbortError') return;
+        setIsPlaying(false);
+        setIsBuffering(false);
+      });
+    }, delayMs);
+  }, []);
 
   // Initialize persistent HTMLAudioElement once
   useEffect(() => {
@@ -190,19 +340,54 @@ export function AudioPlayerProvider({ children }: { children: ReactNode }) {
     audioRef.current = audio;
 
     const handlePlay = () => {
+      clearPendingRetry();
       setIsPlaying(true);
+      setSystemPaused(false);
+      setAudioError(null);
+      setResilienceNotice(null);
       audio.playbackRate = speedRef.current;
     };
-    const handlePause = () => setIsPlaying(false);
+
+    const handlePause = () => {
+      setIsPlaying(false);
+      // Detect unexpected pause imposed by browser/OS background rules
+      if (!userPausedRef.current && !audio.ended && currentAyahRef.current && !isRetryingRef.current) {
+        setSystemPaused(true);
+        setResilienceNotice('أوقف المتصفح الصوت تلقائيًا في الخلفية — يمكنك الاستئناف بنقرة واحدة.');
+      }
+    };
+
     const handleWaiting = () => setIsBuffering(true);
+    const handleStalled = () => {
+      if (!userPausedRef.current && currentAyahRef.current) {
+        setIsBuffering(true);
+        scheduleSmartRetry();
+      }
+    };
+
     const handleCanPlay = () => {
       setIsBuffering(false);
       audio.playbackRate = speedRef.current;
+      if (resumePositionRef.current > 0.5 && audio.duration > resumePositionRef.current) {
+        audio.currentTime = resumePositionRef.current;
+        resumePositionRef.current = 0;
+      }
     };
-    const handleTimeUpdate = () => setCurrentTime(audio.currentTime);
+
+    const handleTimeUpdate = () => {
+      setCurrentTime(audio.currentTime);
+      if (backgroundPlaybackRef.current) {
+        updateMediaSessionPosition(audio.duration, audio.currentTime, audio.playbackRate);
+      }
+    };
+
     const handleLoadedMetadata = () => {
-      setDuration(Number.isFinite(audio.duration) ? audio.duration : 0);
+      const dur = Number.isFinite(audio.duration) ? audio.duration : 0;
+      setDuration(dur);
       audio.playbackRate = speedRef.current;
+      if (backgroundPlaybackRef.current) {
+        updateMediaSessionPosition(dur, audio.currentTime, audio.playbackRate);
+      }
     };
 
     const handleEnded = () => {
@@ -211,6 +396,19 @@ export function AudioPlayerProvider({ children }: { children: ReactNode }) {
       const iter = repeatIterationRef.current;
 
       if (!active) return;
+
+      // Respect disabled backgroundPlayback if tab is hidden when an ayah finishes
+      if (
+        !backgroundPlaybackRef.current &&
+        typeof document !== 'undefined' &&
+        document.visibilityState === 'hidden'
+      ) {
+        userPausedRef.current = true;
+        setIsPlaying(false);
+        setSystemPaused(true);
+        setResilienceNotice('تم إيقاف الانتقال التلقائي في الخلفية بحسب إعداداتك.');
+        return;
+      }
 
       // Single ayah repeat mode
       if (repeat.mode === 'single') {
@@ -256,9 +454,9 @@ export function AudioPlayerProvider({ children }: { children: ReactNode }) {
               return;
             }
           }
-          // Completed range cycles
           repeatIterationRef.current = 1;
           setCurrentRepeatIteration(1);
+          userPausedRef.current = true;
           setIsPlaying(false);
           return;
         }
@@ -268,15 +466,8 @@ export function AudioPlayerProvider({ children }: { children: ReactNode }) {
     };
 
     const handleError = () => {
-      if (!fallbackAttemptedRef.current && fallbackUrlRef.current) {
-        fallbackAttemptedRef.current = true;
-        audio.src = fallbackUrlRef.current;
-        audio.playbackRate = speedRef.current;
-        void audio.play().catch(() => {
-          setAudioError('تعذر تشغيل ملف التلاوة لهذه الآية.');
-          setIsPlaying(false);
-          setIsBuffering(false);
-        });
+      if (!userPausedRef.current && currentAyahRef.current) {
+        scheduleSmartRetry();
         return;
       }
       setAudioError('تعذر تشغيل ملف التلاوة لهذه الآية. تحقق من الاتصال.');
@@ -284,28 +475,58 @@ export function AudioPlayerProvider({ children }: { children: ReactNode }) {
       setIsBuffering(false);
     };
 
+    const handleOnline = () => {
+      if (waitingForOnlineRef.current && !userPausedRef.current && currentAyahRef.current) {
+        retryCountRef.current = 0;
+        waitingForOnlineRef.current = false;
+        setAudioError(null);
+        setResilienceNotice('عاد الاتصال بالإنترنت — جاري استئناف التلاوة...');
+        if (primaryUrlRef.current) {
+          audio.src = primaryUrlRef.current;
+        }
+        audio.playbackRate = speedRef.current;
+        void audio.play().catch(() => {
+          setIsPlaying(false);
+        });
+      }
+    };
+
+    const handleOffline = () => {
+      if (!userPausedRef.current && currentAyahRef.current) {
+        waitingForOnlineRef.current = true;
+        setResilienceNotice('انقطع الاتصال بالإنترنت — ستُستأنف التلاوة تلقائيًا فور عودته.');
+      }
+    };
+
     audio.addEventListener('play', handlePlay);
     audio.addEventListener('pause', handlePause);
     audio.addEventListener('waiting', handleWaiting);
+    audio.addEventListener('stalled', handleStalled);
     audio.addEventListener('canplay', handleCanPlay);
     audio.addEventListener('timeupdate', handleTimeUpdate);
     audio.addEventListener('loadedmetadata', handleLoadedMetadata);
     audio.addEventListener('ended', handleEnded);
     audio.addEventListener('error', handleError);
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
 
     return () => {
+      clearPendingRetry();
       audio.pause();
       audio.removeEventListener('play', handlePlay);
       audio.removeEventListener('pause', handlePause);
       audio.removeEventListener('waiting', handleWaiting);
+      audio.removeEventListener('stalled', handleStalled);
       audio.removeEventListener('canplay', handleCanPlay);
       audio.removeEventListener('timeupdate', handleTimeUpdate);
       audio.removeEventListener('loadedmetadata', handleLoadedMetadata);
       audio.removeEventListener('ended', handleEnded);
       audio.removeEventListener('error', handleError);
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
       audio.src = '';
     };
-  }, [advanceToAdjacentAyah, loadAndPlayAyah]);
+  }, [advanceToAdjacentAyah, clearPendingRetry, loadAndPlayAyah, scheduleSmartRetry]);
 
   const playAyah = useCallback(
     (ayah: AyahData, queueAyahs?: AyahData[]) => {
@@ -320,13 +541,40 @@ export function AudioPlayerProvider({ children }: { children: ReactNode }) {
     const audio = audioRef.current;
     if (!audio || !currentAyahRef.current) return;
     if (audio.paused) {
+      clearPendingRetry();
+      userPausedRef.current = false;
+      setSystemPaused(false);
       setAudioError(null);
+      setResilienceNotice(null);
       audio.playbackRate = speedRef.current;
       void audio.play().catch(() => setIsPlaying(false));
     } else {
+      clearPendingRetry();
+      userPausedRef.current = true;
+      setSystemPaused(false);
       audio.pause();
     }
-  }, []);
+  }, [clearPendingRetry]);
+
+  const resumeAfterInterruption = useCallback(() => {
+    const audio = audioRef.current;
+    if (!audio || !currentAyahRef.current) return;
+    clearPendingRetry();
+    userPausedRef.current = false;
+    setSystemPaused(false);
+    setAudioError(null);
+    setResilienceNotice(null);
+    if (!audio.src && primaryUrlRef.current) {
+      audio.src = primaryUrlRef.current;
+    }
+    audio.playbackRate = speedRef.current;
+    void audio.play().catch(() => {
+      if (primaryUrlRef.current) {
+        audio.src = primaryUrlRef.current;
+        void audio.play().catch(() => setIsPlaying(false));
+      }
+    });
+  }, [clearPendingRetry]);
 
   const togglePlayAyah = useCallback(
     (ayah: AyahData, queueAyahs?: AyahData[]) => {
@@ -366,6 +614,45 @@ export function AudioPlayerProvider({ children }: { children: ReactNode }) {
     audio.currentTime = Math.max(0, Math.min(timeSeconds, audio.duration || timeSeconds));
     setCurrentTime(audio.currentTime);
   }, []);
+
+  // Bind Media Session hardware / lock-screen actions
+  useEffect(() => {
+    if (!settings.backgroundPlayback || !currentAyah) {
+      clearMediaSessionHandlers();
+      return;
+    }
+
+    bindMediaSessionHandlers({
+      onPlay: () => resumeAfterInterruption(),
+      onPause: () => {
+        const audio = audioRef.current;
+        if (!audio) return;
+        clearPendingRetry();
+        userPausedRef.current = true;
+        setSystemPaused(false);
+        audio.pause();
+      },
+      onNext: () => {
+        void playNext();
+      },
+      onPrevious: () => {
+        void playPrevious();
+      },
+      onSeekTo: (time) => seekTo(time),
+    });
+
+    return () => {
+      clearMediaSessionHandlers();
+    };
+  }, [
+    settings.backgroundPlayback,
+    currentAyah,
+    resumeAfterInterruption,
+    clearPendingRetry,
+    playNext,
+    playPrevious,
+    seekTo,
+  ]);
 
   const updateRepeatSettings = useCallback((next: RepeatSettings) => {
     setRepeatSettings(next);
@@ -426,6 +713,10 @@ export function AudioPlayerProvider({ children }: { children: ReactNode }) {
   );
 
   const stopPlayback = useCallback(() => {
+    clearPendingRetry();
+    userPausedRef.current = true;
+    setSystemPaused(false);
+    setResilienceNotice(null);
     const audio = audioRef.current;
     if (audio) {
       audio.pause();
@@ -435,6 +726,12 @@ export function AudioPlayerProvider({ children }: { children: ReactNode }) {
     setCurrentAyah(null);
     currentAyahRef.current = null;
     setCurrentRepeatIteration(1);
+    updateMediaSessionPlaybackState('none');
+  }, [clearPendingRetry]);
+
+  const dismissResilienceNotice = useCallback(() => {
+    setResilienceNotice(null);
+    setSystemPaused(false);
   }, []);
 
   const registerSurahChangeCallback = useCallback(
@@ -456,6 +753,11 @@ export function AudioPlayerProvider({ children }: { children: ReactNode }) {
         audioError,
         repeatSettings,
         currentRepeatIteration,
+        wakeLockStatus,
+        wakeLockNotice,
+        systemPaused,
+        isRetrying,
+        resilienceNotice,
         playAyah,
         togglePlayAyah,
         togglePlayPause,
@@ -465,6 +767,9 @@ export function AudioPlayerProvider({ children }: { children: ReactNode }) {
         updateRepeatSettings,
         startRangePlayback,
         stopPlayback,
+        resumeAfterInterruption,
+        dismissResilienceNotice,
+        clearWakeLockNotice,
         registerSurahChangeCallback,
       }}
     >

@@ -1,4 +1,5 @@
 import { createContext } from 'react';
+import type { WakeLockStatus } from '../hooks/usePlaybackResilience';
 import type { AyahData, RepeatSettings } from '../types/quran';
 
 export interface AudioPlayerContextValue {
@@ -11,6 +12,11 @@ export interface AudioPlayerContextValue {
   audioError: string | null;
   repeatSettings: RepeatSettings;
   currentRepeatIteration: number;
+  wakeLockStatus: WakeLockStatus;
+  wakeLockNotice: string | null;
+  systemPaused: boolean;
+  isRetrying: boolean;
+  resilienceNotice: string | null;
   playAyah: (ayah: AyahData, queueAyahs?: AyahData[]) => void;
   togglePlayAyah: (ayah: AyahData, queueAyahs?: AyahData[]) => void;
   togglePlayPause: () => void;
@@ -25,6 +31,9 @@ export interface AudioPlayerContextValue {
     fallbackSurahNumber?: number,
   ) => Promise<void>;
   stopPlayback: () => void;
+  resumeAfterInterruption: () => void;
+  dismissResilienceNotice: () => void;
+  clearWakeLockNotice: () => void;
   registerSurahChangeCallback: (cb: ((surahNumber: number) => void) | null) => void;
 }
 

@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import {
   Bookmark,
   BookOpen,
@@ -59,12 +60,32 @@ export function Header({
 }: HeaderProps) {
   const { settings, toggleTheme, increaseFontSize, decreaseFontSize } = useSettings();
   const { bookmarks } = useBookmarks();
+  const headerRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const el = headerRef.current;
+    if (!el) return;
+    const syncHeight = () => {
+      document.documentElement.style.setProperty(
+        '--header-height',
+        `${Math.ceil(el.getBoundingClientRect().height)}px`,
+      );
+    };
+    syncHeight();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(syncHeight);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   const meta = SECTION_META[activeSection];
   const hasSidebar = activeSection !== 'prayer';
 
   return (
-    <header className="sticky top-0 z-30 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 backdrop-blur">
+    <header
+      ref={headerRef}
+      className="sticky top-0 z-30 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 backdrop-blur"
+    >
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-3 py-2.5 sm:px-5">
         <div className="flex items-center gap-2 sm:gap-3">
           {hasSidebar && (

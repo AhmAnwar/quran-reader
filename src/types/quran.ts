@@ -46,7 +46,7 @@ export interface ReaderCollection {
   ayahs: AyahData[];
 }
 
-export type RecitationRiwayah = 'حفص عن عاصم' | 'ورش عن نافع';
+export type RecitationRiwayah = 'حفص عن عاصم';
 
 export type RecitationStyle = 'مرتل' | 'مجود' | 'معلم';
 

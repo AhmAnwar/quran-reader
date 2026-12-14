@@ -8,6 +8,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "type-check": "tsc --noEmit",
+    "validate:madinah": "node scripts/validateMadinah.mjs",
     "validate:nawawi": "node scripts/validateNawawi.mjs",
     "validate:adhkar": "node scripts/validateAdhkar.mjs",
     "validate:reciters": "node scripts/validateReciters.mjs",

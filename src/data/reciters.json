@@ -417,32 +417,5 @@
     "bitrateLabel": "٤٠ ك.ب",
     "style": "حفص عن عاصم • مرتل",
     "everyAyahFolder": "Karim_Mansoori_40kbps"
-  },
-  {
-    "id": "warsh-abdulbasit",
-    "name": "عبد الباسط عبد الصمد",
-    "riwayah": "ورش عن نافع",
-    "recitationStyle": "مرتل",
-    "bitrateLabel": "١٢٨ ك.ب",
-    "style": "ورش عن نافع • مرتل",
-    "everyAyahFolder": "warsh/warsh_Abdul_Basit_128kbps"
-  },
-  {
-    "id": "warsh-ibrahim-dosary",
-    "name": "إبراهيم الدوسري",
-    "riwayah": "ورش عن نافع",
-    "recitationStyle": "مرتل",
-    "bitrateLabel": "١٢٨ ك.ب",
-    "style": "ورش عن نافع • مرتل",
-    "everyAyahFolder": "warsh/warsh_ibrahim_aldosary_128kbps"
-  },
-  {
-    "id": "warsh-yassin-jazaery",
-    "name": "ياسين الجزائري",
-    "riwayah": "ورش عن نافع",
-    "recitationStyle": "مرتل",
-    "bitrateLabel": "٦٤ ك.ب",
-    "style": "ورش عن نافع • مرتل",
-    "everyAyahFolder": "warsh/warsh_yassin_al_jazaery_64kbps"
   }
 ]

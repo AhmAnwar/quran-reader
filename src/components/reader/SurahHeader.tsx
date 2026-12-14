@@ -1,3 +1,4 @@
+import { MADINAH_MUSHAF_LABEL } from '../../services/quranApi';
 import { getSurahMeta } from '../../data/surahMeta';
 import { toArabicDigits } from '../../utils/arabicNumbers';
 
@@ -14,7 +15,7 @@ export function SurahHeader({ surahNumber }: SurahHeaderProps) {
 
   return (
     <div className="mb-4 rounded-2xl border border-[var(--accent-gold)]/35 bg-gradient-to-b from-[var(--bg-elevated)] to-[var(--bg-surface)] px-5 py-5 text-center shadow-xs">
-      <div className="inline-flex items-center gap-2 rounded-full border border-[var(--accent-gold)]/30 bg-[var(--bg-surface)] px-3.5 py-1 text-[11px] font-semibold text-[var(--accent-gold)] mb-2">
+      <div className="inline-flex flex-wrap items-center justify-center gap-2 rounded-full border border-[var(--accent-gold)]/30 bg-[var(--bg-surface)] px-3.5 py-1 text-[11px] font-semibold text-[var(--accent-gold)] mb-2">
         <span>السورة {toArabicDigits(meta.number)}</span>
         <span>•</span>
         <span>{revelationLabel}</span>
@@ -25,6 +26,10 @@ export function SurahHeader({ surahNumber }: SurahHeaderProps) {
       <h2 className="font-quran text-2xl sm:text-3xl font-bold text-[var(--text-primary)]">
         {meta.name}
       </h2>
+
+      <p className="mt-1 text-[11px] font-medium text-[var(--text-secondary)]">
+        {MADINAH_MUSHAF_LABEL}
+      </p>
 
       {showBismillah && (
         <p className="font-quran mt-3 text-xl sm:text-2xl text-[var(--accent-primary)]">

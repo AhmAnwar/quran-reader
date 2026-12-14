@@ -32,6 +32,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Validate Madinah Mushaf alignment
+        run: npm run validate:madinah
+
       - name: Validate Nawawi 40 dataset
         run: npm run validate:nawawi
 

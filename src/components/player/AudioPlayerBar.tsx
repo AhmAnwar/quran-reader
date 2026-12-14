@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   AlertTriangle,
   ChevronUp,
@@ -65,6 +65,30 @@ export function AudioPlayerBar({
   const [repeatModalOpen, setRepeatModalOpen] = useState(false);
   const [reciterModalOpen, setReciterModalOpen] = useState(false);
   const [audioSettingsOpen, setAudioSettingsOpen] = useState(false);
+  const barRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = barRef.current;
+    if (!el) return;
+    const syncHeight = () => {
+      document.documentElement.style.setProperty(
+        '--audio-bar-height',
+        `${Math.ceil(el.getBoundingClientRect().height)}px`,
+      );
+    };
+    syncHeight();
+    if (typeof ResizeObserver === 'undefined') {
+      return () => {
+        document.documentElement.style.setProperty('--audio-bar-height', '0px');
+      };
+    }
+    const observer = new ResizeObserver(syncHeight);
+    observer.observe(el);
+    return () => {
+      observer.disconnect();
+      document.documentElement.style.setProperty('--audio-bar-height', '0px');
+    };
+  }, []);
 
   const activeReciter = getReciterById(settings.reciterId);
 
@@ -98,6 +122,7 @@ export function AudioPlayerBar({
   return (
     <>
       <div
+        ref={barRef}
         role="region"
         aria-label="المشغل الصوتي للقرآن الكريم"
         className="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 backdrop-blur-md shadow-[0_-8px_24px_-12px_rgba(0,0,0,0.18)]"

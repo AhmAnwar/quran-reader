@@ -8,13 +8,14 @@ import {
   Plus,
   ScrollText,
   Search,
+  Sparkles,
   Sun,
 } from 'lucide-react';
 import { useBookmarks } from '../../hooks/useBookmarks';
 import { useSettings } from '../../hooks/useSettings';
 import { toArabicDigits } from '../../utils/arabicNumbers';
 
-export type AppSection = 'quran' | 'nawawi';
+export type AppSection = 'quran' | 'nawawi' | 'adhkar';
 
 interface HeaderProps {
   activeSection: AppSection;
@@ -24,6 +25,21 @@ interface HeaderProps {
   onOpenSearch: () => void;
   onOpenBookmarks: () => void;
 }
+
+const SECTION_META: Record<AppSection, { title: string; subtitle: string }> = {
+  quran: {
+    title: 'القرآن الكريم',
+    subtitle: 'قراءة بالرسم العثماني وتلاوة وتفسير',
+  },
+  nawawi: {
+    title: 'الأربعون النووية',
+    subtitle: 'الأحاديث الـ ٤٢ مضبوطة بالشكل ومعاني الكلمات',
+  },
+  adhkar: {
+    title: 'الأذكار',
+    subtitle: 'أذكار الصباح والمساء والنوم والصلاة وسائر اليوم',
+  },
+};
 
 export function Header({
   activeSection,
@@ -35,6 +51,8 @@ export function Header({
 }: HeaderProps) {
   const { settings, toggleTheme, increaseFontSize, decreaseFontSize } = useSettings();
   const { bookmarks } = useBookmarks();
+
+  const meta = SECTION_META[activeSection];
 
   return (
     <header className="sticky top-0 z-30 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 backdrop-blur">
@@ -53,18 +71,18 @@ export function Header({
             <div className="flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--accent-primary)] text-white shadow-sm">
               {activeSection === 'quran' ? (
                 <BookOpen className="h-5 w-5" />
-              ) : (
+              ) : activeSection === 'nawawi' ? (
                 <ScrollText className="h-5 w-5" />
+              ) : (
+                <Sparkles className="h-5 w-5" />
               )}
             </div>
             <div className="min-w-0">
               <h1 className="text-sm sm:text-base font-bold leading-tight truncate">
-                {activeSection === 'quran' ? 'القرآن الكريم' : 'الأربعون النووية'}
+                {meta.title}
               </h1>
-              <p className="hidden md:block text-xs text-[var(--text-secondary)]">
-                {activeSection === 'quran'
-                  ? 'قراءة بالرسم العثماني وتلاوة وتفسير'
-                  : 'الأحاديث الـ ٤٢ مضبوطة بالشكل ومعاني الكلمات'}
+              <p className="hidden xl:block text-xs text-[var(--text-secondary)]">
+                {meta.subtitle}
               </p>
             </div>
           </div>
@@ -77,7 +95,7 @@ export function Header({
             <button
               type="button"
               onClick={() => onChangeSection('quran')}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 lg:px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
                 activeSection === 'quran'
                   ? 'bg-[var(--bg-surface)] text-[var(--accent-primary)] shadow-xs'
                   : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
@@ -89,7 +107,7 @@ export function Header({
             <button
               type="button"
               onClick={() => onChangeSection('nawawi')}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 lg:px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
                 activeSection === 'nawawi'
                   ? 'bg-[var(--bg-surface)] text-[var(--accent-primary)] shadow-xs'
                   : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
@@ -97,6 +115,18 @@ export function Header({
             >
               <ScrollText className="h-3.5 w-3.5" />
               <span>الأربعون النووية</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => onChangeSection('adhkar')}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 lg:px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                activeSection === 'adhkar'
+                  ? 'bg-[var(--bg-surface)] text-[var(--accent-primary)] shadow-xs'
+                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+              }`}
+            >
+              <Sparkles className="h-3.5 w-3.5" />
+              <span>الأذكار</span>
             </button>
           </nav>
         </div>
@@ -188,32 +218,44 @@ export function Header({
 
         {/* Mobile/tablet section switcher row */}
         <nav
-          aria-label="التبديل بين القرآن والأربعين النووية"
-          className="grid w-full grid-cols-2 gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-1 md:hidden"
+          aria-label="التبديل بين القرآن والأربعين النووية والأذكار"
+          className="grid w-full grid-cols-3 gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-1 md:hidden"
         >
           <button
             type="button"
             onClick={() => onChangeSection('quran')}
-            className={`inline-flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+            className={`inline-flex items-center justify-center gap-1 rounded-lg px-1.5 py-1.5 text-[11px] font-semibold transition-colors cursor-pointer ${
               activeSection === 'quran'
                 ? 'bg-[var(--bg-surface)] text-[var(--accent-primary)] shadow-xs'
                 : 'text-[var(--text-secondary)]'
             }`}
           >
-            <BookOpen className="h-3.5 w-3.5" />
-            <span>القرآن الكريم</span>
+            <BookOpen className="h-3.5 w-3.5 shrink-0" />
+            <span className="truncate">القرآن الكريم</span>
           </button>
           <button
             type="button"
             onClick={() => onChangeSection('nawawi')}
-            className={`inline-flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+            className={`inline-flex items-center justify-center gap-1 rounded-lg px-1.5 py-1.5 text-[11px] font-semibold transition-colors cursor-pointer ${
               activeSection === 'nawawi'
                 ? 'bg-[var(--bg-surface)] text-[var(--accent-primary)] shadow-xs'
                 : 'text-[var(--text-secondary)]'
             }`}
           >
-            <ScrollText className="h-3.5 w-3.5" />
-            <span>الأربعون النووية</span>
+            <ScrollText className="h-3.5 w-3.5 shrink-0" />
+            <span className="truncate">الأربعون النووية</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => onChangeSection('adhkar')}
+            className={`inline-flex items-center justify-center gap-1 rounded-lg px-1.5 py-1.5 text-[11px] font-semibold transition-colors cursor-pointer ${
+              activeSection === 'adhkar'
+                ? 'bg-[var(--bg-surface)] text-[var(--accent-primary)] shadow-xs'
+                : 'text-[var(--text-secondary)]'
+            }`}
+          >
+            <Sparkles className="h-3.5 w-3.5 shrink-0" />
+            <span className="truncate">الأذكار</span>
           </button>
         </nav>
       </div>

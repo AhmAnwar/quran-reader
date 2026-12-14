@@ -35,6 +35,9 @@ jobs:
       - name: Validate Nawawi 40 dataset
         run: npm run validate:nawawi
 
+      - name: Validate Adhkar dataset
+        run: npm run validate:adhkar
+
       - name: Run ESLint
         run: npm run lint
 

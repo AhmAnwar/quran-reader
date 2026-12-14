@@ -16,6 +16,7 @@ import {
 import { useBookmarks } from '../../hooks/useBookmarks';
 import { useSettings } from '../../hooks/useSettings';
 import { toArabicDigits } from '../../utils/arabicNumbers';
+import { ShareAppButton } from '../common/ShareAppButton';
 import { HeaderPrayerWidget } from '../prayer/HeaderPrayerWidget';
 
 export type AppSection = 'quran' | 'nawawi' | 'adhkar' | 'prayer';
@@ -227,6 +228,8 @@ export function Header({
             <Database className="h-4 w-4 text-[var(--accent-primary)]" />
             <span className="hidden xl:inline">نسخة احتياطية</span>
           </button>
+
+          <ShareAppButton />
 
           {activeSection !== 'prayer' && (
             <div

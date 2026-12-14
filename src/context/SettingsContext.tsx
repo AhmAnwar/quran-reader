@@ -78,6 +78,10 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     setSettings((prev) => ({ ...prev, asrSchool }));
   }, []);
 
+  const setShowThematicDetails = useCallback((showThematicDetails: boolean) => {
+    setSettings((prev) => ({ ...prev, showThematicDetails }));
+  }, []);
+
   const replaceSettings = useCallback((next: UserSettings) => {
     setSettings(next);
   }, []);
@@ -98,6 +102,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
         setWakeLockMode,
         setPrayerCalculationMethod,
         setAsrSchool,
+        setShowThematicDetails,
         replaceSettings,
       }}
     >

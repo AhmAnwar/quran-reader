@@ -1,0 +1,172 @@
+import { useState } from 'react';
+import { ChevronDown, Info, Layers, Palette } from 'lucide-react';
+import {
+  THEMATIC_COVERAGE,
+  THEMATIC_PALETTE,
+  THEMATIC_SOURCE,
+  getSurahThematicData,
+} from '../../services/thematicService';
+import type { ThematicColorKey } from '../../types/thematic';
+import { toArabicDigits } from '../../utils/arabicNumbers';
+
+interface ThematicOverviewPanelProps {
+  enabled: boolean;
+  onToggle: (enabled: boolean) => void;
+  primarySurahNumber: number;
+  isDarkTheme: boolean;
+  onJumpToAyah: (surahNumber: number, ayahNumber: number) => void;
+}
+
+export function ThematicOverviewPanel({
+  enabled,
+  onToggle,
+  primarySurahNumber,
+  isDarkTheme,
+  onJumpToAyah,
+}: ThematicOverviewPanelProps) {
+  const [legendExpanded, setLegendExpanded] = useState(false);
+
+  const surahThematic = getSurahThematicData(primarySurahNumber);
+  const paletteEntries = Object.entries(THEMATIC_PALETTE) as Array<
+    [ThematicColorKey, (typeof THEMATIC_PALETTE)[ThematicColorKey]]
+  >;
+
+  return (
+    <section
+      aria-label="التفصيل الموضوعي لتسهيل الحفظ"
+      className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 shadow-xs space-y-3"
+    >
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-start gap-2.5 min-w-0">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--accent-primary)]/12 text-[var(--accent-primary)]">
+            <Palette className="h-4.5 w-4.5" />
+          </div>
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <h3 className="text-sm font-bold text-[var(--text-primary)]">
+                التفصيل الموضوعي لتسهيل الحفظ
+              </h3>
+              <span className="rounded-md bg-[var(--bg-elevated)] px-2 py-0.5 text-[10px] font-semibold text-[var(--accent-primary)]">
+                الدفعة الأولى: سورة البقرة
+              </span>
+            </div>
+            <p className="text-xs text-[var(--text-secondary)]">
+              تمييز لوني موحد للآيات المشتركة في الموضوع مع شرح الرابط الموضوعي في الهامش.
+            </p>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          role="switch"
+          aria-checked={enabled}
+          onClick={() => onToggle(!enabled)}
+          className={`inline-flex shrink-0 items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-bold transition-colors cursor-pointer ${
+            enabled
+              ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-white'
+              : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)] hover:border-[var(--accent-primary)]/40'
+          }`}
+        >
+          <Layers className="h-3.5 w-3.5" />
+          <span>{enabled ? 'التفصيل الموضوعي: مُفعّل' : 'تفعيل التفصيل الموضوعي'}</span>
+        </button>
+      </div>
+
+      {enabled && !surahThematic && (
+        <div className="flex items-start gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/60 p-3 text-xs text-[var(--text-secondary)]">
+          <Info className="h-4 w-4 shrink-0 text-[var(--accent-gold)] mt-0.5" />
+          <span>
+            {THEMATIC_COVERAGE.note} انتقل إلى <strong>سورة البقرة</strong> لمعاينة التفصيل الموضوعي الكامل للآيات (١–٢٨٦).
+          </span>
+        </div>
+      )}
+
+      {enabled && surahThematic && (
+        <div className="space-y-3 border-t border-[var(--border-subtle)]/70 pt-3">
+          {/* Compact Color Key Swatches */}
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-[11px] font-bold text-[var(--text-secondary)]">
+                دليل الألوان:
+              </span>
+              {paletteEntries.map(([key, token]) => (
+                <span
+                  key={key}
+                  className="inline-flex items-center gap-1.5 rounded-lg border px-2 py-0.5 text-[11px] font-medium text-[var(--text-primary)]"
+                  style={{
+                    backgroundColor: isDarkTheme ? token.darkBg : token.lightBg,
+                    borderColor: isDarkTheme ? token.darkBorder : token.lightBorder,
+                  }}
+                >
+                  <span
+                    className="h-2.5 w-2.5 rounded-full shrink-0"
+                    style={{ backgroundColor: token.swatchHex }}
+                  />
+                  <span>{token.labelAr}</span>
+                </span>
+              ))}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setLegendExpanded((prev) => !prev)}
+              aria-expanded={legendExpanded}
+              className="inline-flex items-center gap-1 rounded-lg bg-[var(--bg-elevated)] px-2.5 py-1 text-xs font-semibold text-[var(--accent-primary)] hover:bg-[var(--bg-canvas)] cursor-pointer"
+            >
+              <span>
+                {legendExpanded
+                  ? 'إخفاء فهرس المواضيع'
+                  : `عرض جميع المواضيع (${toArabicDigits(surahThematic.sections.length)})`}
+              </span>
+              <ChevronDown
+                className={`h-3.5 w-3.5 transition-transform ${
+                  legendExpanded ? 'rotate-180' : ''
+                }`}
+              />
+            </button>
+          </div>
+
+          {legendExpanded && (
+            <div className="max-h-72 overflow-y-auto rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/70 p-2.5 space-y-2">
+              {surahThematic.sections.map((sec) => {
+                const token = THEMATIC_PALETTE[sec.colorKey];
+                const rangeText =
+                  sec.startAyah === sec.endAyah
+                    ? `آية ${toArabicDigits(sec.startAyah)}`
+                    : `آية ${toArabicDigits(sec.startAyah)}–${toArabicDigits(sec.endAyah)}`;
+                return (
+                  <button
+                    key={sec.id}
+                    type="button"
+                    onClick={() => onJumpToAyah(surahThematic.surahNumber, sec.startAyah)}
+                    className="w-full text-start rounded-xl border p-2.5 transition-opacity hover:opacity-90 cursor-pointer"
+                    style={{
+                      backgroundColor: isDarkTheme ? token.darkBg : token.lightBg,
+                      borderColor: isDarkTheme ? token.darkBorder : token.lightBorder,
+                    }}
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-xs font-bold text-[var(--text-primary)]">
+                        {sec.themeTitle}
+                      </span>
+                      <span className="rounded-md bg-[var(--bg-surface)]/90 px-2 py-0.5 text-[11px] font-bold text-[var(--accent-primary)]">
+                        {rangeText}
+                      </span>
+                    </div>
+                    <p className="mt-1 text-[11px] leading-relaxed text-[var(--text-secondary)]">
+                      {sec.marginLink}
+                    </p>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
+          <p className="text-[11px] text-[var(--text-secondary)]">
+            المصدر: {THEMATIC_SOURCE.title} — {THEMATIC_SOURCE.editor}
+          </p>
+        </div>
+      )}
+    </section>
+  );
+}

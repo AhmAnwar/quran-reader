@@ -35,6 +35,7 @@ export const DEFAULT_SETTINGS: UserSettings = {
   wakeLockMode: 'off',
   prayerCalculationMethod: DEFAULT_PRAYER_METHOD_ID,
   asrSchool: DEFAULT_ASR_SCHOOL,
+  showThematicDetails: false,
 };
 
 export const DEFAULT_REPEAT_SETTINGS: RepeatSettings = {
@@ -89,6 +90,10 @@ export const storageService = {
           ? stored.prayerCalculationMethod
           : DEFAULT_SETTINGS.prayerCalculationMethod,
       asrSchool: stored.asrSchool === 1 ? 1 : 0,
+      showThematicDetails:
+        typeof stored.showThematicDetails === 'boolean'
+          ? stored.showThematicDetails
+          : DEFAULT_SETTINGS.showThematicDetails,
     };
   },
 

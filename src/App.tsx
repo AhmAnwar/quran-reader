@@ -10,6 +10,7 @@ import { AudioPlayerBar } from './components/player/AudioPlayerBar';
 import { PrayerArrivalToast } from './components/prayer/PrayerArrivalToast';
 import { PrayerSection } from './components/prayer/PrayerSection';
 import { ContinueReadingBanner } from './components/reader/ContinueReadingBanner';
+import { AsbabModal } from './components/reader/AsbabModal';
 import { QuranReader } from './components/reader/QuranReader';
 import { SearchModal } from './components/search/SearchModal';
 import { ShareModal } from './components/share/ShareModal';
@@ -38,6 +39,7 @@ export default function App() {
   const [bookmarksOpen, setBookmarksOpen] = useState(false);
   const [backupOpen, setBackupOpen] = useState(false);
   const [tafsirAyah, setTafsirAyah] = useState<AyahData | null>(null);
+  const [asbabAyah, setAsbabAyah] = useState<AyahData | null>(null);
   const [sharePayload, setSharePayload] = useState<SharePayload | null>(null);
 
   const shouldSaveOnLoadRef = useRef(false);
@@ -217,8 +219,10 @@ export default function App() {
               isAudioPlaying={isPlaying}
               onRetry={retry}
               onNavigateCollection={handleSelectCollection}
+              onJumpToAyah={handleJumpToAyah}
               onPlayToggle={handlePlayToggle}
               onOpenTafsir={setTafsirAyah}
+              onOpenAsbab={setAsbabAyah}
               onShareAyah={handleShareAyah}
             />
           </main>
@@ -273,6 +277,11 @@ export default function App() {
       <TafsirDrawer
         ayah={tafsirAyah}
         onClose={() => setTafsirAyah(null)}
+      />
+
+      <AsbabModal
+        ayah={asbabAyah}
+        onClose={() => setAsbabAyah(null)}
       />
 
       <BookmarksDrawer

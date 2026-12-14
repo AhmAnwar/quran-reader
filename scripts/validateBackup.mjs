@@ -74,19 +74,22 @@ try {
   assert.equal(okRes.backup.data.settings.wakeLockMode, 'off');
   assert.equal(okRes.backup.data.settings.prayerCalculationMethod, 5);
   assert.equal(okRes.backup.data.settings.asrSchool, 0);
+  assert.equal(okRes.backup.data.settings.showThematicDetails, false);
 
-  // 1b. New fields (backgroundPlayback, wakeLockMode, prayerCalculationMethod, asrSchool) are preserved when provided
+  // 1b. New fields (backgroundPlayback, wakeLockMode, prayerCalculationMethod, asrSchool, showThematicDetails) are preserved when provided
   const withPlaybackOptions = structuredClone(validBackup);
   withPlaybackOptions.data.settings.backgroundPlayback = false;
   withPlaybackOptions.data.settings.wakeLockMode = 'during-audio';
   withPlaybackOptions.data.settings.prayerCalculationMethod = 4;
   withPlaybackOptions.data.settings.asrSchool = 1;
+  withPlaybackOptions.data.settings.showThematicDetails = true;
   const playbackRes = validateBackupPayload(withPlaybackOptions);
   assert.equal(playbackRes.ok, true);
   assert.equal(playbackRes.backup.data.settings.backgroundPlayback, false);
   assert.equal(playbackRes.backup.data.settings.wakeLockMode, 'during-audio');
   assert.equal(playbackRes.backup.data.settings.prayerCalculationMethod, 4);
   assert.equal(playbackRes.backup.data.settings.asrSchool, 1);
+  assert.equal(playbackRes.backup.data.settings.showThematicDetails, true);
 
   // 1c. Invalid wakeLockMode / prayerCalculationMethod / asrSchool fail cleanly
   const badWakeLock = structuredClone(validBackup);

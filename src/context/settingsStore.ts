@@ -15,6 +15,7 @@ export interface SettingsContextValue {
   setWakeLockMode: (mode: WakeLockMode) => void;
   setPrayerCalculationMethod: (methodId: number) => void;
   setAsrSchool: (school: 0 | 1) => void;
+  setShowThematicDetails: (enabled: boolean) => void;
   replaceSettings: (next: UserSettings) => void;
 }
 

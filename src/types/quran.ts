@@ -91,6 +91,7 @@ export interface UserSettings {
   wakeLockMode: WakeLockMode;
   prayerCalculationMethod: number;
   asrSchool: 0 | 1;
+  showThematicDetails: boolean;
 }
 
 export interface RepeatSettings {

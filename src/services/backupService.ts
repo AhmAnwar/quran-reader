@@ -111,6 +111,12 @@ export function validateBackupPayload(raw: unknown): BackupValidationResult {
   ) {
     return { ok: false, error: 'قيمة مذهب صلاة العصر (asrSchool) غير صالحة.' };
   }
+  if (
+    settings.showThematicDetails !== undefined &&
+    typeof settings.showThematicDetails !== 'boolean'
+  ) {
+    return { ok: false, error: 'خيار عرض التفصيل الموضوعي غير صالح.' };
+  }
 
   const sanitizedSettings: UserSettings = {
     theme: settings.theme,
@@ -134,6 +140,10 @@ export function validateBackupPayload(raw: unknown): BackupValidationResult {
         ? settings.prayerCalculationMethod
         : DEFAULT_SETTINGS.prayerCalculationMethod,
     asrSchool: settings.asrSchool === 1 ? 1 : 0,
+    showThematicDetails:
+      typeof settings.showThematicDetails === 'boolean'
+        ? settings.showThematicDetails
+        : DEFAULT_SETTINGS.showThematicDetails,
   };
 
   // Validate bookmarks

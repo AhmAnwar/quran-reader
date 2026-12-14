@@ -27,6 +27,15 @@ jobs:
       - name: Validate Madinah Mushaf alignment
         run: npm run validate:madinah
 
+      - name: Validate Asbab Al-Nuzul dataset
+        run: npm run validate:asbab
+
+      - name: Validate Word Meanings dataset
+        run: npm run validate:words
+
+      - name: Validate Thematic Details (Al-Baqarah)
+        run: npm run validate:thematic
+
       - name: Validate Nawawi 40 dataset
         run: npm run validate:nawawi
 

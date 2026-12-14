@@ -2,6 +2,7 @@ import {
   Bookmark,
   BookOpen,
   Compass,
+  Database,
   Menu,
   Minus,
   Moon,
@@ -24,6 +25,7 @@ interface HeaderProps {
   onOpenQuickJump: () => void;
   onOpenSearch: () => void;
   onOpenBookmarks: () => void;
+  onOpenBackup: () => void;
 }
 
 const SECTION_META: Record<AppSection, { title: string; subtitle: string }> = {
@@ -48,6 +50,7 @@ export function Header({
   onOpenQuickJump,
   onOpenSearch,
   onOpenBookmarks,
+  onOpenBackup,
 }: HeaderProps) {
   const { settings, toggleTheme, increaseFontSize, decreaseFontSize } = useSettings();
   const { bookmarks } = useBookmarks();
@@ -170,6 +173,17 @@ export function Header({
               </button>
             </>
           )}
+
+          <button
+            type="button"
+            onClick={onOpenBackup}
+            aria-label="النسخة الاحتياطية للبيانات"
+            title="تصدير واستيراد النسخة الاحتياطية (JSON)"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 sm:px-2.5 py-2 text-xs sm:text-sm font-medium hover:border-[var(--accent-primary)]/40 transition-colors cursor-pointer"
+          >
+            <Database className="h-4 w-4 text-[var(--accent-primary)]" />
+            <span className="hidden xl:inline">نسخة احتياطية</span>
+          </button>
 
           <div
             className="hidden sm:flex items-center gap-0.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-1.5 py-1"

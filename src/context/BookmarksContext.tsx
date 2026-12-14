@@ -16,6 +16,8 @@ export function BookmarksProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (readingProgress) {
       storageService.saveReadingProgress(readingProgress);
+    } else {
+      storageService.clearReadingProgress();
     }
   }, [readingProgress]);
 
@@ -59,6 +61,14 @@ export function BookmarksProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
+  const replaceBookmarksState = useCallback(
+    (nextBookmarks: BookmarkItem[], nextProgress: ReadingProgress | null) => {
+      setBookmarks(nextBookmarks);
+      setReadingProgress(nextProgress);
+    },
+    [],
+  );
+
   return (
     <BookmarksContext.Provider
       value={{
@@ -68,6 +78,7 @@ export function BookmarksProvider({ children }: { children: ReactNode }) {
         toggleBookmark,
         removeBookmark,
         updateProgress,
+        replaceBookmarksState,
       }}
     >
       {children}

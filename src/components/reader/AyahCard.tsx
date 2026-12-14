@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Bookmark, BookOpenText, Check, Copy, Pause, Play, Pin } from 'lucide-react';
+import { Bookmark, BookOpenText, Check, Copy, Pause, Play, Pin, Share2 } from 'lucide-react';
 import { useBookmarks } from '../../hooks/useBookmarks';
 import { useSettings } from '../../hooks/useSettings';
 import { stripLeadingBismillah } from '../../services/quranApi';
@@ -14,6 +14,7 @@ interface AyahCardProps {
   onPlayToggle: (ayah: AyahData) => void;
   onOpenTafsir: (ayah: AyahData) => void;
   onSetProgress: (ayah: AyahData) => void;
+  onShare: (ayah: AyahData) => void;
 }
 
 export function AyahCard({
@@ -24,6 +25,7 @@ export function AyahCard({
   onPlayToggle,
   onOpenTafsir,
   onSetProgress,
+  onShare,
 }: AyahCardProps) {
   const { settings } = useSettings();
   const { isBookmarked, toggleBookmark, readingProgress } = useBookmarks();
@@ -149,6 +151,16 @@ export function AyahCard({
             ) : (
               <Copy className="h-4 w-4" />
             )}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onShare(ayah)}
+            aria-label="مشاركة الآية"
+            title="مشاركة الآية (نص أو بطاقة)"
+            className="rounded-lg bg-[var(--bg-elevated)] p-1.5 text-[var(--text-secondary)] hover:text-[var(--accent-primary)] transition-colors cursor-pointer"
+          >
+            <Share2 className="h-4 w-4" />
           </button>
         </div>
       </div>

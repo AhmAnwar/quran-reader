@@ -11,6 +11,7 @@ export interface SettingsContextValue {
   setReciterId: (reciterId: string) => void;
   setPlaybackSpeed: (speed: PlaybackSpeed) => void;
   setShowTranslationInTafsir: (show: boolean) => void;
+  replaceSettings: (next: UserSettings) => void;
 }
 
 export const SettingsContext = createContext<SettingsContextValue | null>(null);

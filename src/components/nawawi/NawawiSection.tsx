@@ -4,6 +4,7 @@ import {
   getNawawiHadithByNumber,
   searchNawawiHadiths,
 } from '../../services/nawawiService';
+import type { NawawiHadith } from '../../types/nawawi';
 import { normalizeArabic } from '../../utils/arabicNormalize';
 import { toArabicDigits } from '../../utils/arabicNumbers';
 import { HadithReader } from './HadithReader';
@@ -13,6 +14,7 @@ interface NawawiSectionProps {
   isSidebarOpenMobile: boolean;
   onCloseSidebarMobile: () => void;
   hasBottomAudioBar: boolean;
+  onShareHadith: (hadith: NawawiHadith) => void;
 }
 
 const MATCH_LABELS: Record<'title' | 'text' | 'narrator' | 'meanings', string> = {
@@ -26,6 +28,7 @@ export function NawawiSection({
   isSidebarOpenMobile,
   onCloseSidebarMobile,
   hasBottomAudioBar,
+  onShareHadith,
 }: NawawiSectionProps) {
   const [activeNumber, setActiveNumber] = useState<number>(1);
   const [searchQuery, setSearchQuery] = useState<string>('');
@@ -172,6 +175,7 @@ export function NawawiSection({
         <HadithReader
           hadith={activeHadith}
           onSelectHadith={setActiveNumber}
+          onShare={onShareHadith}
         />
       </main>
     </div>

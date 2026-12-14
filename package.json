@@ -11,6 +11,7 @@
     "validate:nawawi": "node scripts/validateNawawi.mjs",
     "validate:adhkar": "node scripts/validateAdhkar.mjs",
     "validate:reciters": "node scripts/validateReciters.mjs",
+    "validate:backup": "node scripts/validateBackup.mjs",
     "lint": "eslint .",
     "preview": "vite preview"
   },

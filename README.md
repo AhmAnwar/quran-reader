@@ -22,6 +22,8 @@
   - محرك بحث نصي في كامل المصحف يدعم البحث **بالتشكيل أو بدون تشكيل** عبر تطبيع النص العربي (Arabic Normalization)، مع تجميع النتائج حسب السورة والآية.
   - درج **التفسير والترجمة** لعرض التفسير الميسر وتفسير الجلالين مع خيار إظهار الترجمة الإنجليزية (Sahih International).
   - **لوحة المفضلة** لحفظ الآيات والعودة إليها أو إدارتها، مدعومة بتخزين مؤقت سريع في `IndexedDB` وحفظ التفضيلات في `localStorage`.
+  - **مشاركة الآية والحديث والذكر (نص منسق وبطاقة صورة):** إمكانية نسخ نص منسق مضبوط المرجع أو توليد بطاقة صورة (`PNG`) عبر `HTMLCanvasElement` بالمظهر النهاري أو الليلي مع قياس الأسطر تلقائيًا لمنع قص النصوص الطويلة (مع خيار إرفاق التفسير الميسر عند مشاركة الآية).
+  - **تصدير واستيراد النسخة الاحتياطية (`JSON`):** نافذة لإدارة البيانات المحلية وتصدير المفضلة وآخر قراءة والقارئ والإعدادات في ملف `.json` مؤرخ، واستعادتها بأمان بعد التحقق الصارم من بنية الملف وتأكيد المستخدم.
 - **قسم الأربعون النووية مع معاني الكلمات:**
   - يضم **42 حديثًا** بالترقيم الكلاسيكي المتداول من ملف بيانات محلي مضبوط بالشكل (`src/data/nawawi40.json`) لسرعة التحميل الفورية دون الحاجة لاتصال خارجي.
   - يعرض لكل حديث: النص الكامل مشكولًا، **الراوي**، **المصدر/الدرجة الحديثية**، وقائمة منظمة لـ **معاني الكلمات** أسفل كل حديث (`الكلمة ← معناها`).
@@ -85,6 +87,7 @@ npm run dev
 npm run validate:nawawi
 npm run validate:adhkar
 npm run validate:reciters
+npm run validate:backup
 npm run type-check
 npm run lint
 
@@ -103,4 +106,4 @@ npm run build
 
 ## English Summary
 
-**Quran Reader** is a fast, static, RTL-first Arabic web application for reading the Holy Quran in Uthmani script, listening to verse-by-verse recitations, browsing Tafsir, reading **Al-Nawawi's 40 Hadiths with Word Meanings**, and reading **Daily Adhkar**. Built with **React, TypeScript (strict), Vite, and Tailwind CSS**, it features warm paper light mode & dark mode, Surah/Juz/Page navigation, quick jump, auto-saved reading progress, a persistent audio player with 6 reciters, playback speed control, single-ayah and range repeat modes for memorization, Arabic-normalized full-text search (with or without diacritics), Al-Muyassar / Al-Jalalayn Tafsir with optional Sahih International English translation, bookmarks, client-side caching via `IndexedDB` and `localStorage`, a local-JSON (`src/data/nawawi40.json`) **Al-Nawawi 40 Hadiths** section, and a local-JSON (`src/data/adhkar.json`) **Adhkar** section covering 12 traditional categories with repeat counts, concise sources/virtues, and normalized search.
+**Quran Reader** is a fast, static, RTL-first Arabic web application for reading the Holy Quran in Uthmani script, listening to verse-by-verse recitations, browsing Tafsir, reading **Al-Nawawi's 40 Hadiths with Word Meanings**, and reading **Daily Adhkar**. Built with **React, TypeScript (strict), Vite, and Tailwind CSS**, it features warm paper light mode & dark mode, Surah/Juz/Page navigation, quick jump, auto-saved reading progress, a persistent audio player with 6 reciters, playback speed control, single-ayah and range repeat modes for memorization, Arabic-normalized full-text search (with or without diacritics), Al-Muyassar / Al-Jalalayn Tafsir with optional Sahih International English translation, bookmarks, client-side caching via `IndexedDB` and `localStorage`, formatted text & dynamic-height `Canvas` PNG card sharing (Quran, Nawawi 40, Adhkar), JSON backup export/import with schema validation, a local-JSON (`src/data/nawawi40.json`) **Al-Nawawi 40 Hadiths** section, and a local-JSON (`src/data/adhkar.json`) **Adhkar** section covering 12 traditional categories with repeat counts, concise sources/virtues, and normalized search.

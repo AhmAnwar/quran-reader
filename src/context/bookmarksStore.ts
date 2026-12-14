@@ -8,6 +8,10 @@ export interface BookmarksContextValue {
   toggleBookmark: (ayah: AyahData) => void;
   removeBookmark: (key: string) => void;
   updateProgress: (progress: Omit<ReadingProgress, 'updatedAt'>) => void;
+  replaceBookmarksState: (
+    nextBookmarks: BookmarkItem[],
+    nextProgress: ReadingProgress | null,
+  ) => void;
 }
 
 export const BookmarksContext = createContext<BookmarksContextValue | null>(null);

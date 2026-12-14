@@ -13,6 +13,7 @@
     "validate:reciters": "node scripts/validateReciters.mjs",
     "validate:backup": "node scripts/validateBackup.mjs",
     "validate:media": "node scripts/validateMediaSession.mjs",
+    "validate:qibla": "node scripts/validateQibla.mjs",
     "lint": "eslint .",
     "preview": "vite preview"
   },

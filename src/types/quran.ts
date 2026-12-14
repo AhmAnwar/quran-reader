@@ -89,6 +89,8 @@ export interface UserSettings {
   showTranslationInTafsir: boolean;
   backgroundPlayback: boolean;
   wakeLockMode: WakeLockMode;
+  prayerCalculationMethod: number;
+  asrSchool: 0 | 1;
 }
 
 export interface RepeatSettings {

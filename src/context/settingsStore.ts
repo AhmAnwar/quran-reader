@@ -13,6 +13,8 @@ export interface SettingsContextValue {
   setShowTranslationInTafsir: (show: boolean) => void;
   setBackgroundPlayback: (enabled: boolean) => void;
   setWakeLockMode: (mode: WakeLockMode) => void;
+  setPrayerCalculationMethod: (methodId: number) => void;
+  setAsrSchool: (school: 0 | 1) => void;
   replaceSettings: (next: UserSettings) => void;
 }
 

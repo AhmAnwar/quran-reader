@@ -70,6 +70,14 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     setSettings((prev) => ({ ...prev, wakeLockMode }));
   }, []);
 
+  const setPrayerCalculationMethod = useCallback((prayerCalculationMethod: number) => {
+    setSettings((prev) => ({ ...prev, prayerCalculationMethod }));
+  }, []);
+
+  const setAsrSchool = useCallback((asrSchool: 0 | 1) => {
+    setSettings((prev) => ({ ...prev, asrSchool }));
+  }, []);
+
   const replaceSettings = useCallback((next: UserSettings) => {
     setSettings(next);
   }, []);
@@ -88,6 +96,8 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
         setShowTranslationInTafsir,
         setBackgroundPlayback,
         setWakeLockMode,
+        setPrayerCalculationMethod,
+        setAsrSchool,
         replaceSettings,
       }}
     >

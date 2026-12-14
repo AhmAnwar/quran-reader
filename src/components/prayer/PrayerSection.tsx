@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 import {
   BellRing,
   Clock,
@@ -10,18 +10,8 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { PRAYER_CALCULATION_METHODS } from '../../data/prayerMethods';
+import { usePrayer } from '../../hooks/usePrayer';
 import { useSettings } from '../../hooks/useSettings';
-import {
-  computeNextPrayerCountdown,
-  fetchPrayerTimesByCity,
-  fetchPrayerTimesByCoords,
-} from '../../services/prayerTimesService';
-import type {
-  AsrSchool,
-  NextPrayerCountdown,
-  PrayerTimesResult,
-  SessionLocation,
-} from '../../types/prayer';
 import { toArabicDigits } from '../../utils/arabicNumbers';
 import { ErrorState } from '../common/ErrorState';
 import { QiblaCompass } from './QiblaCompass';
@@ -32,147 +22,42 @@ interface PrayerSectionProps {
 
 export function PrayerSection({ hasBottomAudioBar }: PrayerSectionProps) {
   const { settings, setPrayerCalculationMethod, setAsrSchool } = useSettings();
-
-  // Session-only location state (NEVER persisted to localStorage)
-  const [sessionLocation, setSessionLocation] = useState<SessionLocation | null>(null);
-  const [manualMode, setManualMode] = useState<'city' | 'coords'>('city');
-  const [cityInput, setCityInput] = useState('');
-  const [countryInput, setCountryInput] = useState('');
-  const [latInput, setLatInput] = useState('');
-  const [lonInput, setLonInput] = useState('');
-  const [gpsLoading, setGpsLoading] = useState(false);
-  const [locationError, setLocationError] = useState<string | null>(null);
-
-  const [prayerResult, setPrayerResult] = useState<PrayerTimesResult | null>(null);
-  const [loadingTimings, setLoadingTimings] = useState(false);
-  const [timingsError, setTimingsError] = useState<string | null>(null);
-  const [countdown, setCountdown] = useState<NextPrayerCountdown | null>(null);
-
-  const loadTimings = useCallback(
-    async (loc: SessionLocation, method: number, school: AsrSchool) => {
-      setLoadingTimings(true);
-      setTimingsError(null);
-
-      try {
-        const result =
-          loc.latitude !== null && loc.longitude !== null
-            ? await fetchPrayerTimesByCoords(loc.latitude, loc.longitude, method, school)
-            : await fetchPrayerTimesByCity(loc.city ?? '', loc.country ?? '', method, school);
-
-        setPrayerResult(result);
-        setCountdown(computeNextPrayerCountdown(result.entries, result.timezone));
-      } catch (err: unknown) {
-        setTimingsError(
-          err instanceof Error ? err.message : 'تعذر جلب مواقيت الصلاة. حاول مرة أخرى.',
-        );
-      } finally {
-        setLoadingTimings(false);
-      }
-    },
-    [],
-  );
-
-  // Re-fetch automatically when calculation method or Asr school changes
-  useEffect(() => {
-    if (!sessionLocation) return;
-    void loadTimings(
-      sessionLocation,
-      settings.prayerCalculationMethod,
-      settings.asrSchool,
-    );
-  }, [
+  const {
     sessionLocation,
-    settings.prayerCalculationMethod,
-    settings.asrSchool,
-    loadTimings,
-  ]);
+    prayerResult,
+    countdown,
+    loadingTimings,
+    timingsError,
+    gpsLoading,
+    locationError,
+    requestGpsLocation,
+    setManualCityLocation,
+    setManualCoordsLocation,
+    clearLocationError,
+    retryFetchTimings,
+  } = usePrayer();
 
-  // Live 1-second countdown ticker
-  useEffect(() => {
-    if (!prayerResult) return;
-    setCountdown(computeNextPrayerCountdown(prayerResult.entries, prayerResult.timezone));
-    const timer = window.setInterval(() => {
-      setCountdown(computeNextPrayerCountdown(prayerResult.entries, prayerResult.timezone));
-    }, 1000);
-    return () => window.clearInterval(timer);
-  }, [prayerResult]);
-
-  const handleRequestGps = () => {
-    setLocationError(null);
-    if (typeof navigator === 'undefined' || !('geolocation' in navigator)) {
-      setLocationError('المتصفح لا يدعم تحديد الموقع الجغرافي. استخدم الإدخال اليدوي أدناه.');
-      return;
-    }
-
-    setGpsLoading(true);
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        const lat = Number(pos.coords.latitude.toFixed(4));
-        const lon = Number(pos.coords.longitude.toFixed(4));
-        setGpsLoading(false);
-        setSessionLocation({
-          source: 'gps',
-          label: `الموقع الحالي (${toArabicDigits(lat)}°، ${toArabicDigits(lon)}°)`,
-          latitude: lat,
-          longitude: lon,
-        });
-      },
-      (err) => {
-        setGpsLoading(false);
-        if (err.code === err.PERMISSION_DENIED) {
-          setLocationError('تم رفض إذن الموقع الجغرافي. يمكنك إدخال المدينة والدولة أو الإحداثيات يدويًا أدناه.');
-        } else {
-          setLocationError('تعذر تحديد موقعك تلقائيًا حاليًا. استخدم الإدخال اليدوي أدناه.');
-        }
-      },
-      { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 },
-    );
-  };
+  const [manualMode, setManualMode] = useState<'city' | 'coords'>('city');
+  const [cityInput, setCityInput] = useState(sessionLocation?.city ?? '');
+  const [countryInput, setCountryInput] = useState(sessionLocation?.country ?? '');
+  const [latInput, setLatInput] = useState(
+    sessionLocation?.source === 'coords' && sessionLocation.latitude !== null
+      ? String(sessionLocation.latitude)
+      : '',
+  );
+  const [lonInput, setLonInput] = useState(
+    sessionLocation?.source === 'coords' && sessionLocation.longitude !== null
+      ? String(sessionLocation.longitude)
+      : '',
+  );
 
   const handleManualSubmit = (e: FormEvent) => {
     e.preventDefault();
-    setLocationError(null);
-
     if (manualMode === 'city') {
-      const city = cityInput.trim();
-      const country = countryInput.trim();
-      if (!city || !country) {
-        setLocationError('يرجى إدخال اسم المدينة واسم الدولة معًا.');
-        return;
-      }
-      setSessionLocation({
-        source: 'city',
-        label: `${city}، ${country}`,
-        latitude: null,
-        longitude: null,
-        city,
-        country,
-      });
+      setManualCityLocation(cityInput, countryInput);
       return;
     }
-
-    const lat = Number(latInput);
-    const lon = Number(lonInput);
-    if (
-      latInput.trim() === '' ||
-      lonInput.trim() === '' ||
-      !Number.isFinite(lat) ||
-      !Number.isFinite(lon) ||
-      lat < -90 ||
-      lat > 90 ||
-      lon < -180 ||
-      lon > 180
-    ) {
-      setLocationError('يرجى إدخال إحداثيات صحيحة (خط العرض بين 90- و90، وخط الطول بين 180- و180).');
-      return;
-    }
-
-    setSessionLocation({
-      source: 'coords',
-      label: `إحداثيات (${toArabicDigits(lat.toFixed(4))}°، ${toArabicDigits(lon.toFixed(4))}°)`,
-      latitude: lat,
-      longitude: lon,
-    });
+    setManualCoordsLocation(latInput, lonInput);
   };
 
   const resolvedLat = sessionLocation?.latitude ?? prayerResult?.resolvedLatitude ?? null;
@@ -204,7 +89,7 @@ export function PrayerSection({ hasBottomAudioBar }: PrayerSectionProps) {
             <button
               type="button"
               disabled={gpsLoading}
-              onClick={handleRequestGps}
+              onClick={requestGpsLocation}
               className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--accent-primary)] px-3.5 py-2 text-xs sm:text-sm font-semibold text-white hover:bg-[var(--accent-primary-hover)] disabled:opacity-60 transition-colors cursor-pointer"
             >
               {gpsLoading ? (
@@ -229,7 +114,7 @@ export function PrayerSection({ hasBottomAudioBar }: PrayerSectionProps) {
               type="button"
               onClick={() => {
                 setManualMode('city');
-                setLocationError(null);
+                clearLocationError();
               }}
               className={`rounded-lg py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
                 manualMode === 'city'
@@ -243,7 +128,7 @@ export function PrayerSection({ hasBottomAudioBar }: PrayerSectionProps) {
               type="button"
               onClick={() => {
                 setManualMode('coords');
-                setLocationError(null);
+                clearLocationError();
               }}
               className={`rounded-lg py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
                 manualMode === 'coords'
@@ -437,13 +322,7 @@ export function PrayerSection({ hasBottomAudioBar }: PrayerSectionProps) {
       ) : timingsError || !prayerResult ? (
         <ErrorState
           message={timingsError ?? 'تعذر جلب مواقيت الصلاة.'}
-          onRetry={() =>
-            void loadTimings(
-              sessionLocation,
-              settings.prayerCalculationMethod,
-              settings.asrSchool,
-            )
-          }
+          onRetry={retryFetchTimings}
         />
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
@@ -502,13 +381,7 @@ export function PrayerSection({ hasBottomAudioBar }: PrayerSectionProps) {
 
                 <button
                   type="button"
-                  onClick={() =>
-                    void loadTimings(
-                      sessionLocation,
-                      settings.prayerCalculationMethod,
-                      settings.asrSchool,
-                    )
-                  }
+                  onClick={retryFetchTimings}
                   aria-label="تحديث مواقيت الصلاة"
                   className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--bg-elevated)] px-3 py-1.5 text-xs font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
                 >

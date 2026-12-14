@@ -9,6 +9,7 @@ import {
   ListChecks,
   Minus,
   Plus,
+  Share2,
   UserCheck,
 } from 'lucide-react';
 import { useSettings } from '../../hooks/useSettings';
@@ -19,9 +20,10 @@ import { toArabicDigits } from '../../utils/arabicNumbers';
 interface HadithReaderProps {
   hadith: NawawiHadith;
   onSelectHadith: (number: number) => void;
+  onShare: (hadith: NawawiHadith) => void;
 }
 
-export function HadithReader({ hadith, onSelectHadith }: HadithReaderProps) {
+export function HadithReader({ hadith, onSelectHadith, onShare }: HadithReaderProps) {
   const { settings, increaseFontSize, decreaseFontSize } = useSettings();
   const [copied, setCopied] = useState(false);
 
@@ -100,23 +102,35 @@ export function HadithReader({ hadith, onSelectHadith }: HadithReaderProps) {
             <span>{hadith.title}</span>
           </div>
 
-          <button
-            type="button"
-            onClick={handleCopy}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--bg-elevated)] px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
-          >
-            {copied ? (
-              <>
-                <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
-                <span>تم النسخ</span>
-              </>
-            ) : (
-              <>
-                <Copy className="h-3.5 w-3.5" />
-                <span>نسخ الحديث</span>
-              </>
-            )}
-          </button>
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={handleCopy}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--bg-elevated)] px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+            >
+              {copied ? (
+                <>
+                  <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+                  <span>تم النسخ</span>
+                </>
+              ) : (
+                <>
+                  <Copy className="h-3.5 w-3.5" />
+                  <span>نسخ الحديث</span>
+                </>
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => onShare(hadith)}
+              aria-label="مشاركة الحديث"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--bg-elevated)] px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--accent-primary)] transition-colors cursor-pointer"
+            >
+              <Share2 className="h-3.5 w-3.5" />
+              <span>مشاركة</span>
+            </button>
+          </div>
         </div>
 
         <p

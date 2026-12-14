@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { BookOpenCheck, Check, Copy, Repeat } from 'lucide-react';
+import { BookOpenCheck, Check, Copy, Repeat, Share2 } from 'lucide-react';
 import { useSettings } from '../../hooks/useSettings';
 import type { AdhkarItem } from '../../types/adhkar';
 import { toArabicDigits } from '../../utils/arabicNumbers';
@@ -8,12 +8,14 @@ interface AdhkarCardProps {
   item: AdhkarItem;
   indexInView: number;
   showCategoryBadge?: boolean;
+  onShare: (item: AdhkarItem) => void;
 }
 
 export function AdhkarCard({
   item,
   indexInView,
   showCategoryBadge = false,
+  onShare,
 }: AdhkarCardProps) {
   const { settings } = useSettings();
   const [copied, setCopied] = useState(false);
@@ -55,24 +57,36 @@ export function AdhkarCard({
           </span>
         </div>
 
-        <button
-          type="button"
-          onClick={handleCopy}
-          aria-label="نسخ الذكر"
-          className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--bg-elevated)] px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
-        >
-          {copied ? (
-            <>
-              <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
-              <span>تم النسخ</span>
-            </>
-          ) : (
-            <>
-              <Copy className="h-3.5 w-3.5" />
-              <span>نسخ</span>
-            </>
-          )}
-        </button>
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={handleCopy}
+            aria-label="نسخ الذكر"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--bg-elevated)] px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+          >
+            {copied ? (
+              <>
+                <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+                <span>تم النسخ</span>
+              </>
+            ) : (
+              <>
+                <Copy className="h-3.5 w-3.5" />
+                <span>نسخ</span>
+              </>
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onShare(item)}
+            aria-label="مشاركة الذكر"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--bg-elevated)] px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--accent-primary)] transition-colors cursor-pointer"
+          >
+            <Share2 className="h-3.5 w-3.5" />
+            <span>مشاركة</span>
+          </button>
+        </div>
       </div>
 
       {/* Vocalized Dhikr Text */}

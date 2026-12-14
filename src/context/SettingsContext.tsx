@@ -62,6 +62,10 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     setSettings((prev) => ({ ...prev, showTranslationInTafsir }));
   }, []);
 
+  const replaceSettings = useCallback((next: UserSettings) => {
+    setSettings(next);
+  }, []);
+
   return (
     <SettingsContext.Provider
       value={{
@@ -74,6 +78,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
         setReciterId,
         setPlaybackSpeed,
         setShowTranslationInTafsir,
+        replaceSettings,
       }}
     >
       {children}

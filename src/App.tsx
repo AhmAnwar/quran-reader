@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AdhkarSection } from './components/adhkar/AdhkarSection';
+import { BackupModal } from './components/backup/BackupModal';
 import { BookmarksDrawer } from './components/bookmarks/BookmarksDrawer';
 import { Header, type AppSection } from './components/layout/Header';
 import { SidebarIndex } from './components/layout/SidebarIndex';
@@ -9,11 +10,16 @@ import { AudioPlayerBar } from './components/player/AudioPlayerBar';
 import { ContinueReadingBanner } from './components/reader/ContinueReadingBanner';
 import { QuranReader } from './components/reader/QuranReader';
 import { SearchModal } from './components/search/SearchModal';
+import { ShareModal } from './components/share/ShareModal';
 import { TafsirDrawer } from './components/tafsir/TafsirDrawer';
 import { useAudioPlayer } from './hooks/useAudioPlayer';
 import { useBookmarks } from './hooks/useBookmarks';
 import { useQuranQuery } from './hooks/useQuranQuery';
+import { stripLeadingBismillah } from './services/quranApi';
+import type { AdhkarItem } from './types/adhkar';
+import type { NawawiHadith } from './types/nawawi';
 import type { AyahData, BrowseMode } from './types/quran';
+import type { SharePayload } from './types/share';
 
 export default function App() {
   const [activeSection, setActiveSection] = useState<AppSection>('quran');
@@ -28,7 +34,9 @@ export default function App() {
   const [quickJumpOpen, setQuickJumpOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [bookmarksOpen, setBookmarksOpen] = useState(false);
+  const [backupOpen, setBackupOpen] = useState(false);
   const [tafsirAyah, setTafsirAyah] = useState<AyahData | null>(null);
+  const [sharePayload, setSharePayload] = useState<SharePayload | null>(null);
 
   const shouldSaveOnLoadRef = useRef(false);
   const { updateProgress } = useBookmarks();
@@ -118,6 +126,43 @@ export default function App() {
     }
   }, [activeSection]);
 
+  const handleShareAyah = useCallback((ayah: AyahData) => {
+    const cleanText = stripLeadingBismillah(
+      ayah.text,
+      ayah.surahNumber,
+      ayah.numberInSurah,
+    );
+    setSharePayload({
+      kind: 'ayah',
+      surahNumber: ayah.surahNumber,
+      surahName: ayah.surahName,
+      ayahNumber: ayah.numberInSurah,
+      pageNumber: ayah.page,
+      text: cleanText,
+    });
+  }, []);
+
+  const handleShareHadith = useCallback((hadith: NawawiHadith) => {
+    setSharePayload({
+      kind: 'hadith',
+      number: hadith.number,
+      title: hadith.title,
+      text: hadith.arabicText,
+      narrator: hadith.narrator,
+      sourceOrGrade: hadith.sourceOrGrade,
+    });
+  }, []);
+
+  const handleShareDhikr = useCallback((item: AdhkarItem) => {
+    setSharePayload({
+      kind: 'dhikr',
+      categoryName: item.categoryName,
+      text: item.text,
+      repeatLabel: item.repeatLabel,
+      sourceOrVirtue: item.sourceOrVirtue,
+    });
+  }, []);
+
   const playingAyahKey = currentAyah
     ? `${currentAyah.surahNumber}:${currentAyah.numberInSurah}`
     : null;
@@ -133,6 +178,7 @@ export default function App() {
         onOpenQuickJump={() => setQuickJumpOpen(true)}
         onOpenSearch={() => setSearchOpen(true)}
         onOpenBookmarks={() => setBookmarksOpen(true)}
+        onOpenBackup={() => setBackupOpen(true)}
       />
 
       {activeSection === 'quran' && (
@@ -160,6 +206,7 @@ export default function App() {
               onNavigateCollection={handleSelectCollection}
               onPlayToggle={handlePlayToggle}
               onOpenTafsir={setTafsirAyah}
+              onShareAyah={handleShareAyah}
             />
           </main>
         </div>
@@ -170,6 +217,7 @@ export default function App() {
           isSidebarOpenMobile={nawawiSidebarOpen}
           onCloseSidebarMobile={() => setNawawiSidebarOpen(false)}
           hasBottomAudioBar={showAudioPlayerBar}
+          onShareHadith={handleShareHadith}
         />
       )}
 
@@ -178,6 +226,7 @@ export default function App() {
           isSidebarOpenMobile={adhkarSidebarOpen}
           onCloseSidebarMobile={() => setAdhkarSidebarOpen(false)}
           hasBottomAudioBar={showAudioPlayerBar}
+          onShareDhikr={handleShareDhikr}
         />
       )}
 
@@ -213,6 +262,16 @@ export default function App() {
         isOpen={bookmarksOpen}
         onClose={() => setBookmarksOpen(false)}
         onSelectAyah={handleJumpToAyah}
+      />
+
+      <ShareModal
+        payload={sharePayload}
+        onClose={() => setSharePayload(null)}
+      />
+
+      <BackupModal
+        isOpen={backupOpen}
+        onClose={() => setBackupOpen(false)}
       />
     </div>
   );

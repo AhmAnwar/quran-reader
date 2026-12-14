@@ -7,7 +7,7 @@ import {
   getAdhkarCategoryMeta,
   searchAdhkar,
 } from '../../services/adhkarService';
-import type { AdhkarCategoryId } from '../../types/adhkar';
+import type { AdhkarCategoryId, AdhkarItem } from '../../types/adhkar';
 import { toArabicDigits } from '../../utils/arabicNumbers';
 import { AdhkarCard } from './AdhkarCard';
 import { AdhkarIndex } from './AdhkarIndex';
@@ -16,12 +16,14 @@ interface AdhkarSectionProps {
   isSidebarOpenMobile: boolean;
   onCloseSidebarMobile: () => void;
   hasBottomAudioBar: boolean;
+  onShareDhikr: (item: AdhkarItem) => void;
 }
 
 export function AdhkarSection({
   isSidebarOpenMobile,
   onCloseSidebarMobile,
   hasBottomAudioBar,
+  onShareDhikr,
 }: AdhkarSectionProps) {
   const { settings, increaseFontSize, decreaseFontSize } = useSettings();
   const categories = getAdhkarCategories();
@@ -141,6 +143,7 @@ export function AdhkarSection({
                     item={item}
                     indexInView={idx + 1}
                     showCategoryBadge
+                    onShare={onShareDhikr}
                   />
                 ))}
               </div>
@@ -214,6 +217,7 @@ export function AdhkarSection({
                   key={item.id}
                   item={item}
                   indexInView={idx + 1}
+                  onShare={onShareDhikr}
                 />
               ))}
             </div>

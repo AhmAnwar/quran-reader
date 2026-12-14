@@ -70,6 +70,14 @@ export const storageService = {
     safeWriteJson(KEYS.progress, progress);
   },
 
+  clearReadingProgress(): void {
+    try {
+      window.localStorage.removeItem(KEYS.progress);
+    } catch {
+      // Ignore storage errors
+    }
+  },
+
   getBookmarks(): BookmarkItem[] {
     const items = safeReadJson<BookmarkItem[]>(KEYS.bookmarks, []);
     return Array.isArray(items) ? items : [];

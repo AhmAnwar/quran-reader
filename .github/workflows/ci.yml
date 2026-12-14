@@ -33,6 +33,9 @@ jobs:
       - name: Validate Reciters catalog
         run: npm run validate:reciters
 
+      - name: Validate Backup schema
+        run: npm run validate:backup
+
       - name: Run ESLint
         run: npm run lint
 

@@ -23,6 +23,7 @@ interface QuranReaderProps {
   onNavigateCollection: (mode: BrowseMode, id: number) => void;
   onPlayToggle: (ayah: AyahData, collectionAyahs: AyahData[]) => void;
   onOpenTafsir: (ayah: AyahData) => void;
+  onShareAyah: (ayah: AyahData) => void;
 }
 
 export function QuranReader({
@@ -38,6 +39,7 @@ export function QuranReader({
   onNavigateCollection,
   onPlayToggle,
   onOpenTafsir,
+  onShareAyah,
 }: QuranReaderProps) {
   const { settings, increaseFontSize, decreaseFontSize } = useSettings();
   const { updateProgress } = useBookmarks();
@@ -179,6 +181,7 @@ export function QuranReader({
                 onPlayToggle={(selected) => onPlayToggle(selected, collection.ayahs)}
                 onOpenTafsir={onOpenTafsir}
                 onSetProgress={handleSetProgress}
+                onShare={onShareAyah}
               />
             </div>
           );

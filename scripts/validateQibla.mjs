@@ -10,8 +10,10 @@ const __dirname = path.dirname(__filename);
 
 const qiblaEntry = path.resolve(__dirname, '../src/utils/qiblaMath.ts');
 const prayerEntry = path.resolve(__dirname, '../src/services/prayerTimesService.ts');
+const formattingEntry = path.resolve(__dirname, '../src/utils/prayerFormatting.ts');
 const tmpQibla = path.join(os.tmpdir(), `qibla-test-${Date.now()}.mjs`);
 const tmpPrayer = path.join(os.tmpdir(), `prayer-test-${Date.now()}.mjs`);
+const tmpFormatting = path.join(os.tmpdir(), `formatting-test-${Date.now()}.mjs`);
 
 try {
   await Promise.all([
@@ -31,10 +33,21 @@ try {
       platform: 'node',
       logLevel: 'silent',
     }),
+    build({
+      entryPoints: [formattingEntry],
+      outfile: tmpFormatting,
+      bundle: true,
+      format: 'esm',
+      platform: 'node',
+      logLevel: 'silent',
+    }),
   ]);
 
   const { calculateQiblaInfo } = await import(pathToFileURL(tmpQibla).href);
   const { computeNextPrayerCountdown } = await import(pathToFileURL(tmpPrayer).href);
+  const { formatCountdownCompact, getPrayerArrivalEventKey } = await import(
+    pathToFileURL(tmpFormatting).href
+  );
 
   // 1. Cairo (30.0444 N, 31.2357 E) -> Qibla ~136.1° (جنوب شرق)
   const cairo = calculateQiblaInfo(30.0444, 31.2357);
@@ -97,8 +110,17 @@ try {
   assert.equal(postIshaCountdown.minutes, 49);
   assert.equal(postIshaCountdown.seconds, 30);
 
-  console.log('✅ [validateQibla] Verified Great-Circle Qibla bearing (Cairo/Tokyo/NYC/Jeddah/Kaaba) & prayer countdown rollover.');
+  // 7. Compact Header formatting (MM:SS under 1h vs HH:MM:SS >= 1h) & arrival key
+  assert.equal(formatCountdownCompact(middayCountdown), '٥٠:٠٠');
+  assert.equal(formatCountdownCompact(postIshaCountdown), '١٠:٤٩:٣٠');
+  assert.equal(
+    getPrayerArrivalEventKey('Africa/Cairo', '14-12-2026', 'Dhuhr'),
+    'Africa/Cairo:14-12-2026:Dhuhr',
+  );
+
+  console.log('✅ [validateQibla] Verified Great-Circle Qibla bearing (Cairo/Tokyo/NYC/Jeddah/Kaaba), countdown rollover & Header formatting.');
 } finally {
   if (fs.existsSync(tmpQibla)) fs.unlinkSync(tmpQibla);
   if (fs.existsSync(tmpPrayer)) fs.unlinkSync(tmpPrayer);
+  if (fs.existsSync(tmpFormatting)) fs.unlinkSync(tmpFormatting);
 }

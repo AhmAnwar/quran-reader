@@ -7,6 +7,7 @@ import { SidebarIndex } from './components/layout/SidebarIndex';
 import { QuickJumpModal } from './components/navigation/QuickJumpModal';
 import { NawawiSection } from './components/nawawi/NawawiSection';
 import { AudioPlayerBar } from './components/player/AudioPlayerBar';
+import { PrayerArrivalToast } from './components/prayer/PrayerArrivalToast';
 import { PrayerSection } from './components/prayer/PrayerSection';
 import { ContinueReadingBanner } from './components/reader/ContinueReadingBanner';
 import { QuranReader } from './components/reader/QuranReader';
@@ -278,6 +279,8 @@ export default function App() {
         isOpen={backupOpen}
         onClose={() => setBackupOpen(false)}
       />
+
+      <PrayerArrivalToast onOpenPrayerSection={() => handleChangeSection('prayer')} />
     </div>
   );
 }

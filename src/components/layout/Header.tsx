@@ -15,6 +15,7 @@ import {
 import { useBookmarks } from '../../hooks/useBookmarks';
 import { useSettings } from '../../hooks/useSettings';
 import { toArabicDigits } from '../../utils/arabicNumbers';
+import { HeaderPrayerWidget } from '../prayer/HeaderPrayerWidget';
 
 export type AppSection = 'quran' | 'nawawi' | 'adhkar' | 'prayer';
 
@@ -307,6 +308,10 @@ export function Header({
             <span>الصلاة والقبلة</span>
           </button>
         </nav>
+
+        <div className="w-full">
+          <HeaderPrayerWidget onNavigateToPrayer={() => onChangeSection('prayer')} />
+        </div>
       </div>
     </header>
   );

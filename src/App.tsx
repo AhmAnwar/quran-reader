@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { AdhkarSection } from './components/adhkar/AdhkarSection';
 import { BookmarksDrawer } from './components/bookmarks/BookmarksDrawer';
 import { Header, type AppSection } from './components/layout/Header';
 import { SidebarIndex } from './components/layout/SidebarIndex';
@@ -23,6 +24,7 @@ export default function App() {
   );
   const [quranSidebarOpen, setQuranSidebarOpen] = useState(false);
   const [nawawiSidebarOpen, setNawawiSidebarOpen] = useState(false);
+  const [adhkarSidebarOpen, setAdhkarSidebarOpen] = useState(false);
   const [quickJumpOpen, setQuickJumpOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [bookmarksOpen, setBookmarksOpen] = useState(false);
@@ -103,7 +105,18 @@ export default function App() {
     setActiveSection(section);
     setQuranSidebarOpen(false);
     setNawawiSidebarOpen(false);
+    setAdhkarSidebarOpen(false);
   }, []);
+
+  const handleOpenSidebar = useCallback(() => {
+    if (activeSection === 'quran') {
+      setQuranSidebarOpen(true);
+    } else if (activeSection === 'nawawi') {
+      setNawawiSidebarOpen(true);
+    } else {
+      setAdhkarSidebarOpen(true);
+    }
+  }, [activeSection]);
 
   const playingAyahKey = currentAyah
     ? `${currentAyah.surahNumber}:${currentAyah.numberInSurah}`
@@ -116,15 +129,13 @@ export default function App() {
       <Header
         activeSection={activeSection}
         onChangeSection={handleChangeSection}
-        onOpenSidebar={() =>
-          activeSection === 'quran' ? setQuranSidebarOpen(true) : setNawawiSidebarOpen(true)
-        }
+        onOpenSidebar={handleOpenSidebar}
         onOpenQuickJump={() => setQuickJumpOpen(true)}
         onOpenSearch={() => setSearchOpen(true)}
         onOpenBookmarks={() => setBookmarksOpen(true)}
       />
 
-      {activeSection === 'quran' ? (
+      {activeSection === 'quran' && (
         <div className="mx-auto flex w-full max-w-7xl flex-1">
           <SidebarIndex
             mode={mode}
@@ -152,10 +163,20 @@ export default function App() {
             />
           </main>
         </div>
-      ) : (
+      )}
+
+      {activeSection === 'nawawi' && (
         <NawawiSection
           isSidebarOpenMobile={nawawiSidebarOpen}
           onCloseSidebarMobile={() => setNawawiSidebarOpen(false)}
+          hasBottomAudioBar={showAudioPlayerBar}
+        />
+      )}
+
+      {activeSection === 'adhkar' && (
+        <AdhkarSection
+          isSidebarOpenMobile={adhkarSidebarOpen}
+          onCloseSidebarMobile={() => setAdhkarSidebarOpen(false)}
           hasBottomAudioBar={showAudioPlayerBar}
         />
       )}

@@ -22,11 +22,15 @@
   - محرك بحث نصي في كامل المصحف يدعم البحث **بالتشكيل أو بدون تشكيل** عبر تطبيع النص العربي (Arabic Normalization)، مع تجميع النتائج حسب السورة والآية.
   - درج **التفسير والترجمة** لعرض التفسير الميسر وتفسير الجلالين مع خيار إظهار الترجمة الإنجليزية (Sahih International).
   - **لوحة المفضلة** لحفظ الآيات والعودة إليها أو إدارتها، مدعومة بتخزين مؤقت سريع في `IndexedDB` وحفظ التفضيلات في `localStorage`.
-- **قسم الأربعون النووية مع معاني الكلمات (جديد في فرع `feat/nawawi-40`):**
+- **قسم الأربعون النووية مع معاني الكلمات:**
   - يضم **42 حديثًا** بالترقيم الكلاسيكي المتداول من ملف بيانات محلي مضبوط بالشكل (`src/data/nawawi40.json`) لسرعة التحميل الفورية دون الحاجة لاتصال خارجي.
   - يعرض لكل حديث: النص الكامل مشكولًا، **الراوي**، **المصدر/الدرجة الحديثية**، وقائمة منظمة لـ **معاني الكلمات** أسفل كل حديث (`الكلمة ← معناها`).
   - فهرس جانبي متجاوب للأحاديث الـ 42، وأزرار تنقل بين الحديث السابق والتالي، ومحرك بحث فوري في نصوص الأحاديث ومعاني الكلمات يدعم البحث بالتشكيل أو بدونه.
   - معزول معماريًا عن المشغل الصوتي للقرآن الكريم وعن نظام المفضلة وتتبع الحفظ للحفاظ على تجربة قراءة نقية ومباشرة.
+- **قسم الأذكار المأثورة:**
+  - يعتمد على ملف بيانات محلي مضبوط بالشكل (`src/data/adhkar.json`) يغطي **12 فئة مأثورة** (أذكار الصباح، المساء، النوم، الاستيقاظ، عقب الصلوات المكتوبة، المسجد، الخروج والدخول من المنزل، الطعام والشراب، السفر، الكرب والهم، والسنن اليومية كاللباس والوضوء وكفارة المجلس).
+  - يعرض لكل ذكر: النص المشكول كاملًا، **عدد التكرار المأثور** بوضوح، و**المصدر أو الفضل المختصر** إن وُجد، مع بحث سريع مطبّع في الأذكار والفئات.
+  - مستقل تمامًا عن المشغل الصوتي للقرآن وعن المفضلة وتتبع الحفظ.
 
 ---
 
@@ -56,6 +60,7 @@
   - النصوص العثمانية والإملائية: `quran-uthmani` و `quran-simple-clean`
   - التفسير والترجمة: `ar.muyassar`، `ar.jalalayn`، و `en.sahih`
 - **بيانات الأربعين النووية:** ملف محلي مضبوط في `src/data/nawawi40.json` (42 حديثًا مع الراوي والمصدر/الدرجة ومعاني الكلمات) مع سكربت التحقق `scripts/validateNawawi.mjs`.
+- **بيانات الأذكار:** ملف محلي مضبوط في `src/data/adhkar.json` (12 فئة مأثورة و56 ذكرًا مشكولًا مع عدد التكرار والمصدر/الفضل) مع سكربت التحقق `scripts/validateAdhkar.mjs`.
 - **التلاوات الصوتية (آية بآية):**
   - المصدر الرئيسي: [EveryAyah](https://everyayah.com/)
   - المصدر الاحتياطي: [Islamic Network CDN](https://cdn.islamic.network/)
@@ -75,8 +80,9 @@ npm install
 # 3. تشغيل خادم التطوير المحلي
 npm run dev
 
-# 4. التحقق من بيانات الأربعين النووية، فحص الأنواع، وجودة الكود
+# 4. التحقق من بيانات الأربعين النووية والأذكار، فحص الأنواع، وجودة الكود
 npm run validate:nawawi
+npm run validate:adhkar
 npm run type-check
 npm run lint
 
@@ -95,4 +101,4 @@ npm run build
 
 ## English Summary
 
-**Quran Reader** is a fast, static, RTL-first Arabic web application for reading the Holy Quran in Uthmani script, listening to verse-by-verse recitations, browsing Tafsir, and reading **Al-Nawawi's 40 Hadiths with Word Meanings**. Built with **React, TypeScript (strict), Vite, and Tailwind CSS**, it features warm paper light mode & dark mode, Surah/Juz/Page navigation, quick jump, auto-saved reading progress, a persistent audio player with 6 reciters, playback speed control, single-ayah and range repeat modes for memorization, Arabic-normalized full-text search (with or without diacritics), Al-Muyassar / Al-Jalalayn Tafsir with optional Sahih International English translation, bookmarks, client-side caching via `IndexedDB` and `localStorage`, and a standalone local-JSON (`src/data/nawawi40.json`) **Al-Nawawi 40 Hadiths** section (`feat/nawawi-40`) with narrator, source/grade, structured word meanings, and normalized search.
+**Quran Reader** is a fast, static, RTL-first Arabic web application for reading the Holy Quran in Uthmani script, listening to verse-by-verse recitations, browsing Tafsir, reading **Al-Nawawi's 40 Hadiths with Word Meanings**, and reading **Daily Adhkar**. Built with **React, TypeScript (strict), Vite, and Tailwind CSS**, it features warm paper light mode & dark mode, Surah/Juz/Page navigation, quick jump, auto-saved reading progress, a persistent audio player with 6 reciters, playback speed control, single-ayah and range repeat modes for memorization, Arabic-normalized full-text search (with or without diacritics), Al-Muyassar / Al-Jalalayn Tafsir with optional Sahih International English translation, bookmarks, client-side caching via `IndexedDB` and `localStorage`, a local-JSON (`src/data/nawawi40.json`) **Al-Nawawi 40 Hadiths** section, and a local-JSON (`src/data/adhkar.json`) **Adhkar** section covering 12 traditional categories with repeat counts, concise sources/virtues, and normalized search.

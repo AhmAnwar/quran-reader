@@ -33,7 +33,7 @@ try {
       settings: {
         theme: 'dark',
         fontSize: 32,
-        reciterId: 'warsh-yassin-jazaery',
+        reciterId: 'husary',
         playbackSpeed: 1.25,
         showTranslationInTafsir: true,
       },
@@ -69,7 +69,7 @@ try {
   const okRes = validateBackupPayload(validBackup);
   assert.equal(okRes.ok, true);
   assert.equal(okRes.backup.data.bookmarks.length, 1);
-  assert.equal(okRes.backup.data.settings.reciterId, 'warsh-yassin-jazaery');
+  assert.equal(okRes.backup.data.settings.reciterId, 'husary');
   assert.equal(okRes.backup.data.settings.backgroundPlayback, true);
   assert.equal(okRes.backup.data.settings.wakeLockMode, 'off');
   assert.equal(okRes.backup.data.settings.prayerCalculationMethod, 5);
@@ -101,9 +101,9 @@ try {
   badSchool.data.settings.asrSchool = 2;
   assert.equal(validateBackupPayload(badSchool).ok, false);
 
-  // 2. Fallback reciterId if saved reciter no longer exists
+  // 2. Fallback reciterId if saved reciter no longer exists (e.g. removed Warsh reciter)
   const unknownReciterBackup = structuredClone(validBackup);
-  unknownReciterBackup.data.settings.reciterId = 'removed-reciter-id';
+  unknownReciterBackup.data.settings.reciterId = 'warsh-yassin-jazaery';
   const fallbackRes = validateBackupPayload(unknownReciterBackup);
   assert.equal(fallbackRes.ok, true);
   assert.equal(fallbackRes.backup.data.settings.reciterId, 'alafasy');

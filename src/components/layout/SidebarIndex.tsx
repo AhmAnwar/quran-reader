@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { BookMarked, FileText, Layers, Search, X } from 'lucide-react';
 import { JUZ_META, SURAH_META, TOTAL_PAGES } from '../../data/surahMeta';
 import type { BrowseMode } from '../../types/quran';
@@ -9,6 +9,7 @@ interface SidebarIndexProps {
   mode: BrowseMode;
   activeId: number;
   isOpenMobile: boolean;
+  hasBottomAudioBar?: boolean;
   onCloseMobile: () => void;
   onSelectCollection: (mode: BrowseMode, id: number) => void;
 }
@@ -17,12 +18,33 @@ export function SidebarIndex({
   mode,
   activeId,
   isOpenMobile,
+  hasBottomAudioBar = true,
   onCloseMobile,
   onSelectCollection,
 }: SidebarIndexProps) {
   const [tab, setTab] = useState<BrowseMode>(mode);
   const [surahFilter, setSurahFilter] = useState('');
   const [pageInput, setPageInput] = useState('');
+  const listContainerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const container = listContainerRef.current;
+    if (!container) return;
+    const activeEl = container.querySelector('[data-active-item="true"]');
+    if (activeEl instanceof HTMLElement) {
+      activeEl.scrollIntoView({ block: 'nearest' });
+    }
+  }, [tab, activeId, mode, isOpenMobile]);
+
+  const scrollClearanceStyle = hasBottomAudioBar
+    ? {
+        paddingBottom: 'calc(var(--audio-bar-height, 6.5rem) + 1.75rem)',
+        scrollPaddingBottom: 'calc(var(--audio-bar-height, 6.5rem) + 1.75rem)',
+      }
+    : {
+        paddingBottom: '1.25rem',
+        scrollPaddingBottom: '1.25rem',
+      };
 
   const filteredSurahs = useMemo(() => {
     const trimmed = surahFilter.trim();
@@ -63,7 +85,10 @@ export function SidebarIndex({
   const content = (
     <div className="flex h-full flex-col bg-[var(--bg-surface)]">
       <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-4 py-3">
-        <h2 className="text-sm font-bold">فهرس المصحف الشريف</h2>
+        <div>
+          <h2 className="text-sm font-bold">فهرس المصحف الشريف</h2>
+          <p className="text-[11px] text-[var(--text-secondary)]">مصحف المدينة المنورة</p>
+        </div>
         <button
           type="button"
           onClick={onCloseMobile}
@@ -128,7 +153,11 @@ export function SidebarIndex({
             </div>
           </div>
 
-          <div className="flex-1 overflow-y-auto p-2 space-y-1">
+          <div
+            ref={listContainerRef}
+            style={scrollClearanceStyle}
+            className="flex-1 overflow-y-auto p-2 space-y-1"
+          >
             {filteredSurahs.map((surah) => {
               const isActive = mode === 'surah' && activeId === surah.number;
               const revLabel = surah.revelationType === 'Meccan' ? 'مكية' : 'مدنية';
@@ -136,6 +165,7 @@ export function SidebarIndex({
                 <button
                   key={surah.number}
                   type="button"
+                  data-active-item={isActive ? 'true' : undefined}
                   onClick={() => handleSelect('surah', surah.number)}
                   className={`w-full flex items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-start transition-colors cursor-pointer ${
                     isActive
@@ -184,13 +214,19 @@ export function SidebarIndex({
       )}
 
       {tab === 'juz' && (
-        <div className="flex-1 overflow-y-auto p-2 space-y-1">
+        <div
+          ref={listContainerRef}
+          style={scrollClearanceStyle}
+          className="flex-1 overflow-y-auto p-2 space-y-1"
+        >
           {JUZ_META.map((juz) => {
             const isActive = mode === 'juz' && activeId === juz.number;
             return (
               <button
                 key={juz.number}
                 type="button"
+                data-juz-number={juz.number}
+                data-active-item={isActive ? 'true' : undefined}
                 onClick={() => handleSelect('juz', juz.number)}
                 className={`w-full flex items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-start transition-colors cursor-pointer ${
                   isActive
@@ -239,7 +275,11 @@ export function SidebarIndex({
             />
           </div>
 
-          <div className="flex-1 overflow-y-auto p-2.5">
+          <div
+            ref={listContainerRef}
+            style={scrollClearanceStyle}
+            className="flex-1 overflow-y-auto p-2.5"
+          >
             <div className="grid grid-cols-4 gap-1.5">
               {filteredPages.map((page) => {
                 const isActive = mode === 'page' && activeId === page;
@@ -247,6 +287,7 @@ export function SidebarIndex({
                   <button
                     key={page}
                     type="button"
+                    data-active-item={isActive ? 'true' : undefined}
                     onClick={() => handleSelect('page', page)}
                     className={`rounded-lg py-2 text-xs font-semibold transition-colors cursor-pointer ${
                       isActive
@@ -267,8 +308,16 @@ export function SidebarIndex({
 
   return (
     <>
-      {/* Desktop persistent sidebar */}
-      <aside className="hidden lg:block w-80 shrink-0 border-e border-[var(--border-subtle)] bg-[var(--bg-surface)] h-[calc(100vh-4rem)] sticky top-16">
+      {/* Desktop persistent sidebar bounded above the sticky audio bar */}
+      <aside
+        style={{
+          top: 'var(--header-height, 6.25rem)',
+          height: hasBottomAudioBar
+            ? 'calc(100vh - var(--header-height, 6.25rem) - var(--audio-bar-height, 0px))'
+            : 'calc(100vh - var(--header-height, 6.25rem))',
+        }}
+        className="hidden lg:block w-80 shrink-0 border-e border-[var(--border-subtle)] bg-[var(--bg-surface)] sticky"
+      >
         {content}
       </aside>
 

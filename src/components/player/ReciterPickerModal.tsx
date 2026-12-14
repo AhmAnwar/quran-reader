@@ -4,10 +4,9 @@ import {
   ALPHABETICAL_RECITERS,
   FEATURED_RECITERS,
   RECITERS,
-  RIWAYAT_LIST,
   STYLES_LIST,
 } from '../../data/reciters';
-import type { RecitationRiwayah, RecitationStyle, Reciter } from '../../types/quran';
+import type { RecitationStyle, Reciter } from '../../types/quran';
 import { normalizeArabic } from '../../utils/arabicNormalize';
 import { toArabicDigits } from '../../utils/arabicNumbers';
 
@@ -18,7 +17,6 @@ interface ReciterPickerModalProps {
   onClose: () => void;
 }
 
-type RiwayahFilter = 'all' | RecitationRiwayah;
 type StyleFilter = 'all' | RecitationStyle;
 
 export function ReciterPickerModal({
@@ -28,7 +26,6 @@ export function ReciterPickerModal({
   onClose,
 }: ReciterPickerModalProps) {
   const [query, setQuery] = useState('');
-  const [riwayahFilter, setRiwayahFilter] = useState<RiwayahFilter>('all');
   const [styleFilter, setStyleFilter] = useState<StyleFilter>('all');
   const inputRef = useRef<HTMLInputElement | null>(null);
 
@@ -49,16 +46,14 @@ export function ReciterPickerModal({
 
   const matchesFilters = useMemo(() => {
     return (reciter: Reciter) => {
-      if (riwayahFilter !== 'all' && reciter.riwayah !== riwayahFilter) return false;
       if (styleFilter !== 'all' && reciter.recitationStyle !== styleFilter) return false;
       if (!normalizedQuery) return true;
       return (
         normalizeArabic(reciter.name).includes(normalizedQuery) ||
-        normalizeArabic(reciter.riwayah).includes(normalizedQuery) ||
         normalizeArabic(reciter.recitationStyle).includes(normalizedQuery)
       );
     };
-  }, [riwayahFilter, styleFilter, normalizedQuery]);
+  }, [styleFilter, normalizedQuery]);
 
   const filteredFeatured = useMemo(
     () => FEATURED_RECITERS.filter(matchesFilters),
@@ -69,14 +64,6 @@ export function ReciterPickerModal({
     () => ALPHABETICAL_RECITERS.filter(matchesFilters),
     [matchesFilters],
   );
-
-  const countByRiwayah = useMemo(() => {
-    const map = new Map<RecitationRiwayah, number>();
-    for (const r of RECITERS) {
-      map.set(r.riwayah, (map.get(r.riwayah) ?? 0) + 1);
-    }
-    return map;
-  }, []);
 
   if (!isOpen) return null;
 
@@ -142,10 +129,10 @@ export function ReciterPickerModal({
             <Mic2 className="h-5 w-5 text-[var(--accent-primary)]" />
             <div>
               <h2 id="reciter-picker-title" className="text-base font-bold">
-                اختيار القارئ والرواية
+                اختيار القارئ
               </h2>
               <p className="text-[11px] text-[var(--text-secondary)]">
-                تلاوات معتمدة آية بآية ({toArabicDigits(RECITERS.length)} تلاوة)
+                تلاوات مصحف المدينة آية بآية ({toArabicDigits(RECITERS.length)} قارئًا)
               </p>
             </div>
           </div>
@@ -185,36 +172,14 @@ export function ReciterPickerModal({
             )}
           </div>
 
-          {/* Riwayah Filter */}
-          <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="تصفية حسب الرواية">
-            <span className="text-[11px] font-semibold text-[var(--text-secondary)] me-1">
-              الرواية:
+          {/* Fixed Madinah Mushaf Riwayah Badge (no alternate edition switching) */}
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--accent-primary)]/25 bg-[var(--bg-surface)] px-3 py-1.5 text-xs">
+            <span className="font-semibold text-[var(--accent-primary)]">
+              مصحف المدينة المنورة — برواية حفص عن عاصم
             </span>
-            <button
-              type="button"
-              onClick={() => setRiwayahFilter('all')}
-              className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition-colors cursor-pointer ${
-                riwayahFilter === 'all'
-                  ? 'bg-[var(--accent-primary)] text-white'
-                  : 'border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-              }`}
-            >
-              الكل ({toArabicDigits(RECITERS.length)})
-            </button>
-            {RIWAYAT_LIST.map((riwayah) => (
-              <button
-                key={riwayah}
-                type="button"
-                onClick={() => setRiwayahFilter(riwayah)}
-                className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition-colors cursor-pointer ${
-                  riwayahFilter === riwayah
-                    ? 'bg-[var(--accent-primary)] text-white'
-                    : 'border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                }`}
-              >
-                {riwayah} ({toArabicDigits(countByRiwayah.get(riwayah) ?? 0)})
-              </button>
-            ))}
+            <span className="text-[11px] text-[var(--text-secondary)]">
+              متطابق آية بآية ({toArabicDigits(RECITERS.length)} تلاوة)
+            </span>
           </div>
 
           {/* Style Filter */}

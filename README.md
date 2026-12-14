@@ -6,16 +6,19 @@
 
 ## المزايا الرئيسية
 
+- **الاعتماد الحصري على مصحف المدينة المنورة:**
+  - يعتمد التطبيق حصريًا على نص وضبط وتقسيم **مصحف المدينة المنورة** (`MADINAH_MUSHAF_EDITION = 'quran-uthmani'` عبر Al-Quran Cloud API v1: 114 سورة، 6,236 آية، 30 جزءًا، 604 صفحات) دون أي تبديل لنسخ أو روايات نصية أخرى.
 - **تصفح مريح للعين (RTL):**
   - وضع نهاري **ورقي دافئ** مخصص للقراءة الطويلة، ووضع ليلي هادئ مع تبديل فوري وحفظ تلقائي.
   - عرض الآيات بخط **Amiri Quran** للرسم العثماني مع خط **IBM Plex Sans Arabic** للواجهة، وإمكانية التحكم في حجم خط الآيات (`20px` – `42px`).
-- **فهرس شامل وانتقال سريع:**
+- **فهرس شامل وانتقال سريع (مع تحسين ظهور الجزء الثلاثون):**
   - التصفح حسب **السور (114 سورة)** مع عرض نوع السورة (مكية/مدنية) وعدد آياتها، أو **الأجزاء (1–30)**، أو **الصفحات (1–604)**.
+  - قياس ديناميكي لارتفاع الترويسة (`--header-height`) والمشغل الصوتي الثابت (`--audio-bar-height`) عبر `ResizeObserver` مع مساحة سفلية كافية (`padding-bottom` و`scroll-padding-bottom`) لضمان وضوح **الجزء الثلاثون** ونهاية القوائم أعلى المشغل الصوتي دون حجب على الحاسوب والهاتف.
   - نافذة **الانتقال السريع** للذهاب مباشرة إلى (سورة + رقم آية) أو (رقم صفحة).
   - حفظ تلقائي لآخر موضع قراءة مع بطاقة **"متابعة القراءة من حيث توقفت"** في أعلى الصفحة.
 - **مشغل صوتي متقدم للحفظ والمراجعة:**
   - شريط صوتي ثابت أسفل الشاشة يستمر بالعمل أثناء التنقل بين السور والصفحات.
-  - **قائمة موسعة من القراء والروايات (47 تلاوة آية بآية):** تضم كبار الشيوخ المتقنين برواية **حفص عن عاصم** (مرتل، مجود، ومعلم) وبرواية **ورش عن نافع**، مع نافذة اختيار متقدمة تدعم البحث الفوري بالاسم، والتصفية حسب الرواية ونوع التلاوة، وإبراز القراء البارزين ثم الترتيب الأبجدي، والتحقق من صلاحية روابط جميع القراء آية بآية عبر `scripts/validateReciters.mjs`.
+  - **قائمة موسعة من القراء (44 تلاوة آية بآية):** تضم كبار الشيوخ المتقنين برواية **حفص عن عاصم** (مرتل، مجود، ومعلم) المتطابقة تمامًا مع ترقيم آيات مصحف المدينة (6,236 آية) دون أي إزاحة، مع نافذة اختيار متقدمة تدعم البحث الفوري بالاسم، والتصفية حسب نوع التلاوة، وإبراز القراء البارزين ثم الترتيب الأبجدي، والتحقق من صلاحية روابط جميع القراء عبر `scripts/validateReciters.mjs` (بما فيها `002286.mp3`) وتقسيم المصحف عبر `scripts/validateMadinah.mjs`.
   - **التشغيل في الخلفية وإبقاء الشاشة مضاءة والاستئناف الذكي:**
     - ربط المشغل بـ **Media Session API** لعرض بيانات السورة والآية والقارئ على شاشة القفل وإشعارات النظام مع دعم أزرار التحكم الخارجية (`play`, `pause`, `nexttrack`, `previoustrack`, `seekto`).
     - خيار مستقل لإبقاء الشاشة مضاءة (**Screen Wake Lock API**: إيقاف / أثناء التلاوة فقط / أثناء القراءة والتلاوة) مع إشعار توضيحي عند عدم الدعم أو وضع توفير الطاقة.
@@ -73,7 +76,7 @@
 - **بيانات الأربعين النووية:** ملف محلي مضبوط في `src/data/nawawi40.json` (42 حديثًا مع الراوي والمصدر/الدرجة ومعاني الكلمات) مع سكربت التحقق `scripts/validateNawawi.mjs`.
 - **بيانات الأذكار:** ملف محلي مضبوط في `src/data/adhkar.json` (12 فئة مأثورة و56 ذكرًا مشكولًا مع عدد التكرار والمصدر/الفضل) مع سكربت التحقق `scripts/validateAdhkar.mjs`.
 - **مواقيت الصلاة واتجاه القبلة:** [AlAdhan API](https://api.aladhan.com/v1) لمواقيت الصلاة، و[Open-Meteo Geocoding API](https://open-meteo.com/en/docs/geocoding-api) لحل إحداثيات المدن تلقائيًا لحساب القبلة في الذاكرة فقط.
-- **دليل القراء والروايات:** ملف [src/data/reciters.json](src/data/reciters.json) يضم 47 تلاوة معتمدة آية بآية مع سكربت التحقق الهيكلي وفحص الروابط الحية `scripts/validateReciters.mjs` (`--check-urls`).
+- **دليل القراء:** ملف [src/data/reciters.json](src/data/reciters.json) يضم 44 تلاوة معتمدة آية بآية برواية حفص عن عاصم المتطابقة مع مصحف المدينة المنورة، مع سكربت التحقق الهيكلي وفحص الروابط الحية `scripts/validateReciters.mjs` (`--check-urls`) وسكربت `scripts/validateMadinah.mjs`.
 - **التلاوات الصوتية (آية بآية):**
   - المصدر الرئيسي: [EveryAyah](https://everyayah.com/)
   - المصدر الاحتياطي: [Islamic Network CDN](https://cdn.islamic.network/)
@@ -94,6 +97,7 @@ npm install
 npm run dev
 
 # 4. التحقق من البيانات والقراء، فحص الأنواع، وجودة الكود
+npm run validate:madinah
 npm run validate:nawawi
 npm run validate:adhkar
 npm run validate:reciters
@@ -118,4 +122,4 @@ npm run build
 
 ## English Summary
 
-**Quran Reader** is a fast, static, RTL-first Arabic web application for reading the Holy Quran in Uthmani script, listening to verse-by-verse recitations, browsing Tafsir, reading **Al-Nawawi's 40 Hadiths with Word Meanings**, and reading **Daily Adhkar**. Built with **React, TypeScript (strict), Vite, and Tailwind CSS**, it features warm paper light mode & dark mode, Surah/Juz/Page navigation, quick jump, auto-saved reading progress, a persistent audio player with 6 reciters, playback speed control, single-ayah and range repeat modes for memorization, Arabic-normalized full-text search (with or without diacritics), Al-Muyassar / Al-Jalalayn Tafsir with optional Sahih International English translation, bookmarks, client-side caching via `IndexedDB` and `localStorage`, formatted text & dynamic-height `Canvas` PNG card sharing (Quran, Nawawi 40, Adhkar), JSON backup export/import with schema validation, resilient background playback via `Media Session API` & `Screen Wake Lock API` with smart network retry, a privacy-first **Prayer Times & Qibla Compass** section powered by AlAdhan API (session-only location, global compact Header next-prayer countdown with quick daily-timings popover and non-interrupting arrival toast across all pages, persisted Fiqh method & Asr school, Great-Circle Qibla bearing & `DeviceOrientationEvent` compass), a local-JSON (`src/data/nawawi40.json`) **Al-Nawawi 40 Hadiths** section, and a local-JSON (`src/data/adhkar.json`) **Adhkar** section covering 12 traditional categories with repeat counts, concise sources/virtues, and normalized search.
+**Quran Reader** is a fast, static, RTL-first Arabic web application for reading the Holy Quran exclusively in the **Madinah Mushaf (King Fahd Complex Uthmani script, Hafs 'an 'Asim, `quran-uthmani`: 114 Surahs, 6,236 Ayahs, 30 Juzs, 604 Pages)**, listening to Madinah-aligned verse-by-verse recitations across 44 Hafs reciters without verse-number drift, browsing Tafsir, reading **Al-Nawawi's 40 Hadiths with Word Meanings**, and reading **Daily Adhkar**. Built with **React, TypeScript (strict), Vite, and Tailwind CSS**, it features warm paper light mode & dark mode, Surah/Juz/Page navigation with dynamic sticky-player scroll clearance (ensuring Juz 30 stays unobstructed on both desktop and mobile), quick jump, auto-saved reading progress, a persistent audio player with playback speed control, single-ayah and range repeat modes for memorization, Arabic-normalized full-text search (with or without diacritics), Al-Muyassar / Al-Jalalayn Tafsir with optional Sahih International English translation, bookmarks, client-side caching via `IndexedDB` and `localStorage`, formatted text & dynamic-height `Canvas` PNG card sharing (Quran, Nawawi 40, Adhkar), JSON backup export/import with schema validation, resilient background playback via `Media Session API` & `Screen Wake Lock API` with smart network retry, a privacy-first **Prayer Times & Qibla Compass** section powered by AlAdhan API (session-only location, global compact Header next-prayer countdown with quick daily-timings popover and non-interrupting arrival toast across all pages, persisted Fiqh method & Asr school, Great-Circle Qibla bearing & `DeviceOrientationEvent` compass), a local-JSON (`src/data/nawawi40.json`) **Al-Nawawi 40 Hadiths** section, and a local-JSON (`src/data/adhkar.json`) **Adhkar** section covering 12 traditional categories with repeat counts, concise sources/virtues, and normalized search.

@@ -189,11 +189,22 @@ export default function App() {
             mode={mode}
             activeId={activeId}
             isOpenMobile={quranSidebarOpen}
+            hasBottomAudioBar={showAudioPlayerBar}
             onCloseMobile={() => setQuranSidebarOpen(false)}
             onSelectCollection={handleSelectCollection}
           />
 
-          <main className="min-w-0 flex-1 px-3 py-5 sm:px-6 lg:px-8 pb-32">
+          <main
+            style={
+              showAudioPlayerBar
+                ? {
+                    paddingBottom: 'calc(var(--audio-bar-height, 6.5rem) + 2rem)',
+                    scrollPaddingBottom: 'calc(var(--audio-bar-height, 6.5rem) + 2rem)',
+                  }
+                : undefined
+            }
+            className="min-w-0 flex-1 px-3 py-5 sm:px-6 lg:px-8 pb-32"
+          >
             <ContinueReadingBanner onContinue={handleJumpToAyah} />
             <QuranReader
               mode={mode}

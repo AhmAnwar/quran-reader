@@ -118,7 +118,13 @@ export function NawawiIndex({
 
   return (
     <>
-      <aside className="hidden lg:block w-80 shrink-0 border-e border-[var(--border-subtle)] bg-[var(--bg-surface)] h-[calc(100vh-4rem)] sticky top-16">
+      <aside
+        style={{
+          top: 'var(--header-height, 6.25rem)',
+          height: 'calc(100vh - var(--header-height, 6.25rem) - var(--audio-bar-height, 0px))',
+        }}
+        className="hidden lg:block w-80 shrink-0 border-e border-[var(--border-subtle)] bg-[var(--bg-surface)] sticky"
+      >
         {content}
       </aside>
 

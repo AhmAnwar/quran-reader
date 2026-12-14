@@ -10,9 +10,10 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const dataPath = path.resolve(__dirname, '../src/data/reciters.json');
 
-const ALLOWED_RIWAYAT = new Set(['حفص عن عاصم', 'ورش عن نافع']);
+const ALLOWED_RIWAYAT = new Set(['حفص عن عاصم']);
 const ALLOWED_STYLES = new Set(['مرتل', 'مجود', 'معلم']);
-const TEST_AYAHS = ['001001.mp3', '002255.mp3', '112001.mp3', '114006.mp3'];
+// Includes 002286.mp3 (last ayah of Al-Baqarah in Madinah Mushaf) to guarantee Hafs/Madinah numbering alignment
+const TEST_AYAHS = ['001001.mp3', '002255.mp3', '002286.mp3', '112001.mp3', '114006.mp3'];
 
 function fail(message) {
   console.error(`❌ [validateReciters] ${message}`);
@@ -63,7 +64,7 @@ for (const [index, reciter] of reciters.entries()) {
   }
 }
 
-console.log(`✅ [validateReciters] Schema verified for ${reciters.length} reciters across ${ALLOWED_RIWAYAT.size} riwayat.`);
+console.log(`✅ [validateReciters] Schema verified for ${reciters.length} reciters (Madinah Mushaf: حفص عن عاصم only).`);
 
 const shouldCheckUrls = process.argv.includes('--check-urls');
 

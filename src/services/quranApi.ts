@@ -14,6 +14,15 @@ import { idbCache } from './idbCache';
 const API_BASE = 'https://api.alquran.cloud/v1';
 const REQUEST_TIMEOUT_MS = 15000;
 
+/**
+ * Exclusive Quran edition identifier pinned to King Fahd Complex Madinah Mushaf
+ * (Hafs 'an 'Asim: 114 Surahs, 6,236 Ayahs, 30 Juzs, 604 Pages).
+ * Alternate Mushaf editions/riwayat are intentionally disallowed to keep
+ * verse division, page numbers, and ayah-by-ayah audio strictly aligned.
+ */
+export const MADINAH_MUSHAF_EDITION = 'quran-uthmani' as const;
+export const MADINAH_MUSHAF_LABEL = 'مصحف المدينة المنورة — برواية حفص عن عاصم' as const;
+
 interface ApiResponse<T> {
   code: number;
   status: string;
@@ -148,7 +157,7 @@ export async function fetchCollection(
 
   if (mode === 'surah') {
     const data = await fetchJsonWithTimeout<RawSurahResponse>(
-      `${API_BASE}/surah/${id}/quran-uthmani`,
+      `${API_BASE}/surah/${id}/${MADINAH_MUSHAF_EDITION}`,
     );
     const meta = getSurahMeta(id);
     const revelationLabel = data.revelationType === 'Meccan' ? 'مكية' : 'مدنية';
@@ -161,7 +170,7 @@ export async function fetchCollection(
     };
   } else if (mode === 'page') {
     const data = await fetchJsonWithTimeout<RawCollectionResponse>(
-      `${API_BASE}/page/${id}/quran-uthmani`,
+      `${API_BASE}/page/${id}/${MADINAH_MUSHAF_EDITION}`,
     );
     const ayahs = data.ayahs.map((ayah) => mapRawAyah(ayah));
     const surahNames = Array.from(new Set(ayahs.map((a) => a.surahName))).join(' — ');
@@ -175,7 +184,7 @@ export async function fetchCollection(
     };
   } else {
     const data = await fetchJsonWithTimeout<RawCollectionResponse>(
-      `${API_BASE}/juz/${id}/quran-uthmani`,
+      `${API_BASE}/juz/${id}/${MADINAH_MUSHAF_EDITION}`,
     );
     const juzMeta = JUZ_META.find((j) => j.number === id);
     const ayahs = data.ayahs.map((ayah) => mapRawAyah(ayah));
@@ -213,11 +222,11 @@ export async function fetchAyahTafsir(
   }
 
   const editions = await fetchJsonWithTimeout<RawAyahEditionResponse[]>(
-    `${API_BASE}/ayah/${surahNumber}:${ayahNumber}/editions/quran-uthmani,ar.muyassar,ar.jalalayn,en.sahih`,
+    `${API_BASE}/ayah/${surahNumber}:${ayahNumber}/editions/${MADINAH_MUSHAF_EDITION},ar.muyassar,ar.jalalayn,en.sahih`,
   );
 
   const byId = new Map(editions.map((item) => [item.edition.identifier, item]));
-  const uthmani = byId.get('quran-uthmani') ?? editions[0];
+  const uthmani = byId.get(MADINAH_MUSHAF_EDITION) ?? editions[0];
   const muyassar = byId.get('ar.muyassar');
   const jalalayn = byId.get('ar.jalalayn');
   const english = byId.get('en.sahih');
@@ -247,8 +256,10 @@ export async function getOrBuildSearchIndex(): Promise<SearchIndexEntry[]> {
     return cached;
   }
 
+  // Fetch Madinah Uthmani text (exclusive displayed text) alongside simple-clean
+  // solely for building normalized modern-spelling search tokens against the same 6,236 ayahs.
   const [uthmaniQuran, cleanQuran] = await Promise.all([
-    fetchJsonWithTimeout<RawFullQuranResponse>(`${API_BASE}/quran/quran-uthmani`),
+    fetchJsonWithTimeout<RawFullQuranResponse>(`${API_BASE}/quran/${MADINAH_MUSHAF_EDITION}`),
     fetchJsonWithTimeout<RawFullQuranResponse>(`${API_BASE}/quran/quran-simple-clean`),
   ]);
 

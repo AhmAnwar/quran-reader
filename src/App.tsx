@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { BookmarksDrawer } from './components/bookmarks/BookmarksDrawer';
-import { Header } from './components/layout/Header';
+import { Header, type AppSection } from './components/layout/Header';
 import { SidebarIndex } from './components/layout/SidebarIndex';
 import { QuickJumpModal } from './components/navigation/QuickJumpModal';
+import { NawawiSection } from './components/nawawi/NawawiSection';
 import { AudioPlayerBar } from './components/player/AudioPlayerBar';
 import { ContinueReadingBanner } from './components/reader/ContinueReadingBanner';
 import { QuranReader } from './components/reader/QuranReader';
@@ -14,12 +15,14 @@ import { useQuranQuery } from './hooks/useQuranQuery';
 import type { AyahData, BrowseMode } from './types/quran';
 
 export default function App() {
+  const [activeSection, setActiveSection] = useState<AppSection>('quran');
   const [mode, setMode] = useState<BrowseMode>('surah');
   const [activeId, setActiveId] = useState<number>(1);
   const [targetAyah, setTargetAyah] = useState<{ surahNumber: number; ayahNumber: number } | null>(
     null,
   );
-  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [quranSidebarOpen, setQuranSidebarOpen] = useState(false);
+  const [nawawiSidebarOpen, setNawawiSidebarOpen] = useState(false);
   const [quickJumpOpen, setQuickJumpOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [bookmarksOpen, setBookmarksOpen] = useState(false);
@@ -67,6 +70,7 @@ export default function App() {
 
   const handleSelectCollection = useCallback((nextMode: BrowseMode, nextId: number) => {
     shouldSaveOnLoadRef.current = true;
+    setActiveSection('quran');
     setMode(nextMode);
     setActiveId(nextId);
     setTargetAyah(null);
@@ -74,6 +78,7 @@ export default function App() {
 
   const handleJumpToAyah = useCallback((surahNumber: number, ayahNumber: number) => {
     shouldSaveOnLoadRef.current = true;
+    setActiveSection('quran');
     setMode('surah');
     setActiveId(surahNumber);
     setTargetAyah({ surahNumber, ayahNumber });
@@ -81,6 +86,7 @@ export default function App() {
 
   const handleJumpToPage = useCallback((pageNumber: number) => {
     shouldSaveOnLoadRef.current = true;
+    setActiveSection('quran');
     setMode('page');
     setActiveId(pageNumber);
     setTargetAyah(null);
@@ -93,52 +99,74 @@ export default function App() {
     [togglePlayAyah],
   );
 
+  const handleChangeSection = useCallback((section: AppSection) => {
+    setActiveSection(section);
+    setQuranSidebarOpen(false);
+    setNawawiSidebarOpen(false);
+  }, []);
+
   const playingAyahKey = currentAyah
     ? `${currentAyah.surahNumber}:${currentAyah.numberInSurah}`
     : null;
 
+  const showAudioPlayerBar = activeSection === 'quran' || currentAyah !== null;
+
   return (
     <div className="min-h-screen flex flex-col bg-[var(--bg-canvas)] text-[var(--text-primary)]">
       <Header
-        onOpenSidebar={() => setSidebarOpen(true)}
+        activeSection={activeSection}
+        onChangeSection={handleChangeSection}
+        onOpenSidebar={() =>
+          activeSection === 'quran' ? setQuranSidebarOpen(true) : setNawawiSidebarOpen(true)
+        }
         onOpenQuickJump={() => setQuickJumpOpen(true)}
         onOpenSearch={() => setSearchOpen(true)}
         onOpenBookmarks={() => setBookmarksOpen(true)}
       />
 
-      <div className="mx-auto flex w-full max-w-7xl flex-1">
-        <SidebarIndex
-          mode={mode}
-          activeId={activeId}
-          isOpenMobile={sidebarOpen}
-          onCloseMobile={() => setSidebarOpen(false)}
-          onSelectCollection={handleSelectCollection}
-        />
-
-        <main className="min-w-0 flex-1 px-3 py-5 sm:px-6 lg:px-8 pb-32">
-          <ContinueReadingBanner onContinue={handleJumpToAyah} />
-          <QuranReader
+      {activeSection === 'quran' ? (
+        <div className="mx-auto flex w-full max-w-7xl flex-1">
+          <SidebarIndex
             mode={mode}
             activeId={activeId}
-            collection={collection}
-            loading={loading}
-            error={error}
-            targetAyah={targetAyah}
-            playingAyahKey={playingAyahKey}
-            isAudioPlaying={isPlaying}
-            onRetry={retry}
-            onNavigateCollection={handleSelectCollection}
-            onPlayToggle={handlePlayToggle}
-            onOpenTafsir={setTafsirAyah}
+            isOpenMobile={quranSidebarOpen}
+            onCloseMobile={() => setQuranSidebarOpen(false)}
+            onSelectCollection={handleSelectCollection}
           />
-        </main>
-      </div>
 
-      <AudioPlayerBar
-        fallbackFirstAyah={collection?.ayahs[0]}
-        fallbackQueue={collection?.ayahs}
-        onNavigateToCurrentAyah={handleJumpToAyah}
-      />
+          <main className="min-w-0 flex-1 px-3 py-5 sm:px-6 lg:px-8 pb-32">
+            <ContinueReadingBanner onContinue={handleJumpToAyah} />
+            <QuranReader
+              mode={mode}
+              activeId={activeId}
+              collection={collection}
+              loading={loading}
+              error={error}
+              targetAyah={targetAyah}
+              playingAyahKey={playingAyahKey}
+              isAudioPlaying={isPlaying}
+              onRetry={retry}
+              onNavigateCollection={handleSelectCollection}
+              onPlayToggle={handlePlayToggle}
+              onOpenTafsir={setTafsirAyah}
+            />
+          </main>
+        </div>
+      ) : (
+        <NawawiSection
+          isSidebarOpenMobile={nawawiSidebarOpen}
+          onCloseSidebarMobile={() => setNawawiSidebarOpen(false)}
+          hasBottomAudioBar={showAudioPlayerBar}
+        />
+      )}
+
+      {showAudioPlayerBar && (
+        <AudioPlayerBar
+          fallbackFirstAyah={collection?.ayahs[0]}
+          fallbackQueue={collection?.ayahs}
+          onNavigateToCurrentAyah={handleJumpToAyah}
+        />
+      )}
 
       <QuickJumpModal
         isOpen={quickJumpOpen}

@@ -8,6 +8,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "type-check": "tsc --noEmit",
+    "validate:nawawi": "node scripts/validateNawawi.mjs",
     "lint": "eslint .",
     "preview": "vite preview"
   },

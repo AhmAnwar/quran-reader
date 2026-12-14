@@ -80,9 +80,16 @@ npm run validate:nawawi
 npm run type-check
 npm run lint
 
-# 5. بناء نسخة الإنتاج الثابتة (تُخرج في مجلد dist/)
+# 5. بناء نسخة الإنتاج الثابتة (تُخرج في مجلد dist/ مع المسار الفرعي /quran-reader/)
 npm run build
 ```
+
+### النشر على GitHub Pages
+
+تم ضبط المشروع في `vite.config.ts` على `base: '/quran-reader/'` مع إضافة مسار النشر التلقائي [deploy-pages.yml](.github/workflows/deploy-pages.yml):
+1. من إعدادات المستودع على GitHub انتقل إلى **Settings → Pages**.
+2. تحت **Build and deployment → Source** اختر **GitHub Actions** (بدلًا من Deploy from a branch).
+3. عند الدفع إلى فرع `main`، يُبنى التطبيق تلقائيًا ويُنشر محتوى `dist/` مباشرةً على `https://<USERNAME>.github.io/quran-reader/`.
 
 ---
 

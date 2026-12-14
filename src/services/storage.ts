@@ -1,0 +1,90 @@
+import type { BookmarkItem, ReadingProgress, RepeatSettings, UserSettings } from '../types/quran';
+import { DEFAULT_RECITER_ID } from '../data/reciters';
+
+const KEYS = {
+  settings: 'quran_reader_settings_v1',
+  progress: 'quran_reader_progress_v1',
+  bookmarks: 'quran_reader_bookmarks_v1',
+  repeat: 'quran_reader_repeat_v1',
+} as const;
+
+export const DEFAULT_SETTINGS: UserSettings = {
+  theme: 'light',
+  fontSize: 28,
+  reciterId: DEFAULT_RECITER_ID,
+  playbackSpeed: 1,
+  showTranslationInTafsir: false,
+};
+
+export const DEFAULT_REPEAT_SETTINGS: RepeatSettings = {
+  mode: 'none',
+  singleCount: 1,
+  rangeStart: 1,
+  rangeEnd: 5,
+  rangeCycles: 3,
+};
+
+function safeReadJson<T>(key: string, fallback: T): T {
+  try {
+    const raw = window.localStorage.getItem(key);
+    if (!raw) return fallback;
+    return JSON.parse(raw) as T;
+  } catch {
+    return fallback;
+  }
+}
+
+function safeWriteJson<T>(key: string, value: T): void {
+  try {
+    window.localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // Ignore storage quota or private browsing errors
+  }
+}
+
+export const storageService = {
+  getSettings(): UserSettings {
+    const stored = safeReadJson<Partial<UserSettings>>(KEYS.settings, {});
+    return {
+      ...DEFAULT_SETTINGS,
+      ...stored,
+      fontSize:
+        typeof stored.fontSize === 'number'
+          ? Math.min(44, Math.max(18, stored.fontSize))
+          : DEFAULT_SETTINGS.fontSize,
+    };
+  },
+
+  saveSettings(settings: UserSettings): void {
+    safeWriteJson(KEYS.settings, settings);
+  },
+
+  getReadingProgress(): ReadingProgress | null {
+    return safeReadJson<ReadingProgress | null>(KEYS.progress, null);
+  },
+
+  saveReadingProgress(progress: ReadingProgress): void {
+    safeWriteJson(KEYS.progress, progress);
+  },
+
+  getBookmarks(): BookmarkItem[] {
+    const items = safeReadJson<BookmarkItem[]>(KEYS.bookmarks, []);
+    return Array.isArray(items) ? items : [];
+  },
+
+  saveBookmarks(bookmarks: BookmarkItem[]): void {
+    safeWriteJson(KEYS.bookmarks, bookmarks);
+  },
+
+  getRepeatSettings(): RepeatSettings {
+    const stored = safeReadJson<Partial<RepeatSettings>>(KEYS.repeat, {});
+    return {
+      ...DEFAULT_REPEAT_SETTINGS,
+      ...stored,
+    };
+  },
+
+  saveRepeatSettings(repeat: RepeatSettings): void {
+    safeWriteJson(KEYS.repeat, repeat);
+  },
+};

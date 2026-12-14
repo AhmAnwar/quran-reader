@@ -1,0 +1,94 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --bg-canvas: #faf6ee;
+  --bg-surface: #fffdf8;
+  --bg-elevated: #f3ece0;
+  --bg-active-ayah: #efe5cf;
+  --border-subtle: #e4d8c1;
+  --text-primary: #1f2421;
+  --text-secondary: #5c655f;
+  --accent-primary: #1b5e4a;
+  --accent-primary-hover: #144939;
+  --accent-gold: #b5893a;
+  color-scheme: light;
+}
+
+.dark {
+  --bg-canvas: #0d1412;
+  --bg-surface: #131d1a;
+  --bg-elevated: #1a2723;
+  --bg-active-ayah: #1f332c;
+  --border-subtle: #263832;
+  --text-primary: #eae6dc;
+  --text-secondary: #9fb0a9;
+  --accent-primary: #47b893;
+  --accent-primary-hover: #5ecba6;
+  --accent-gold: #d6ae60;
+  color-scheme: dark;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  font-family: 'IBM Plex Sans Arabic', system-ui, -apple-system, sans-serif;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  transition: background-color 0.2s ease, color 0.2s ease;
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-quran {
+  font-family: 'Amiri Quran', 'Scheherazade New', 'Amiri', serif;
+  line-height: 2.35;
+  word-spacing: 0.08em;
+}
+
+.font-ui {
+  font-family: 'IBM Plex Sans Arabic', system-ui, sans-serif;
+}
+
+/* Ornamental Ayah end badge */
+.ayah-marker {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.9em;
+  height: 1.9em;
+  padding: 0 0.35em;
+  margin-inline: 0.35em;
+  border-radius: 9999px;
+  border: 1.5px solid var(--accent-gold);
+  background-color: color-mix(in srgb, var(--accent-gold) 12%, transparent);
+  color: var(--accent-gold);
+  font-family: 'IBM Plex Sans Arabic', sans-serif;
+  font-size: 0.48em;
+  font-weight: 700;
+  line-height: 1;
+  vertical-align: middle;
+  user-select: none;
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--text-secondary) 30%, transparent);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--text-secondary) 50%, transparent);
+}

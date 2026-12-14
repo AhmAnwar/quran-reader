@@ -8,6 +8,8 @@ export type PlaybackSpeed = 0.75 | 1 | 1.25 | 1.5;
 
 export type RepeatCountOption = 1 | 3 | 5 | 'infinite';
 
+export type WakeLockMode = 'off' | 'during-audio' | 'always-reading';
+
 export interface SurahMeta {
   number: number;
   name: string;
@@ -85,6 +87,8 @@ export interface UserSettings {
   reciterId: string;
   playbackSpeed: PlaybackSpeed;
   showTranslationInTafsir: boolean;
+  backgroundPlayback: boolean;
+  wakeLockMode: WakeLockMode;
 }
 
 export interface RepeatSettings {

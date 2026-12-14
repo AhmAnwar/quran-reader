@@ -1,4 +1,10 @@
-import type { BookmarkItem, ReadingProgress, RepeatSettings, UserSettings } from '../types/quran';
+import type {
+  BookmarkItem,
+  ReadingProgress,
+  RepeatSettings,
+  UserSettings,
+  WakeLockMode,
+} from '../types/quran';
 import { DEFAULT_RECITER_ID, getReciterById } from '../data/reciters';
 
 const KEYS = {
@@ -8,12 +14,20 @@ const KEYS = {
   repeat: 'quran_reader_repeat_v1',
 } as const;
 
+const VALID_WAKE_LOCK_MODES: readonly WakeLockMode[] = [
+  'off',
+  'during-audio',
+  'always-reading',
+];
+
 export const DEFAULT_SETTINGS: UserSettings = {
   theme: 'light',
   fontSize: 28,
   reciterId: DEFAULT_RECITER_ID,
   playbackSpeed: 1,
   showTranslationInTafsir: false,
+  backgroundPlayback: true,
+  wakeLockMode: 'off',
 };
 
 export const DEFAULT_REPEAT_SETTINGS: RepeatSettings = {
@@ -55,6 +69,13 @@ export const storageService = {
         typeof stored.fontSize === 'number'
           ? Math.min(44, Math.max(18, stored.fontSize))
           : DEFAULT_SETTINGS.fontSize,
+      backgroundPlayback:
+        typeof stored.backgroundPlayback === 'boolean'
+          ? stored.backgroundPlayback
+          : DEFAULT_SETTINGS.backgroundPlayback,
+      wakeLockMode: VALID_WAKE_LOCK_MODES.includes(stored.wakeLockMode as WakeLockMode)
+        ? (stored.wakeLockMode as WakeLockMode)
+        : DEFAULT_SETTINGS.wakeLockMode,
     };
   },
 

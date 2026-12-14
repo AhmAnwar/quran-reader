@@ -1,10 +1,13 @@
 import { useState } from 'react';
 import {
+  AlertTriangle,
   ChevronUp,
   Loader2,
   Pause,
   Play,
+  RefreshCw,
   Repeat,
+  Settings,
   SkipBack,
   SkipForward,
   Volume2,
@@ -16,6 +19,7 @@ import { useSettings } from '../../hooks/useSettings';
 import type { AyahData, PlaybackSpeed } from '../../types/quran';
 import { toArabicDigits } from '../../utils/arabicNumbers';
 import { formatDuration } from '../../utils/formatTime';
+import { AudioSettingsModal } from './AudioSettingsModal';
 import { ReciterPickerModal } from './ReciterPickerModal';
 import { RepeatModal } from './RepeatModal';
 
@@ -42,16 +46,25 @@ export function AudioPlayerBar({
     audioError,
     repeatSettings,
     currentRepeatIteration,
+    wakeLockStatus,
+    wakeLockNotice,
+    systemPaused,
+    isRetrying,
+    resilienceNotice,
     playAyah,
     togglePlayPause,
     playNext,
     playPrevious,
     seekTo,
     stopPlayback,
+    resumeAfterInterruption,
+    dismissResilienceNotice,
+    clearWakeLockNotice,
   } = useAudioPlayer();
 
   const [repeatModalOpen, setRepeatModalOpen] = useState(false);
   const [reciterModalOpen, setReciterModalOpen] = useState(false);
+  const [audioSettingsOpen, setAudioSettingsOpen] = useState(false);
 
   const activeReciter = getReciterById(settings.reciterId);
 
@@ -89,6 +102,47 @@ export function AudioPlayerBar({
         aria-label="المشغل الصوتي للقرآن الكريم"
         className="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 backdrop-blur-md shadow-[0_-8px_24px_-12px_rgba(0,0,0,0.18)]"
       >
+        {/* Concise Background/WakeLock/Retry Status Banner */}
+        {(resilienceNotice || wakeLockNotice) && (
+          <div className="border-b border-[var(--border-subtle)] bg-[var(--bg-elevated)]/90 px-3 py-1.5 text-xs">
+            <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2 min-w-0">
+                {isRetrying ? (
+                  <RefreshCw className="h-3.5 w-3.5 shrink-0 animate-spin text-[var(--accent-primary)]" />
+                ) : (
+                  <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-[var(--accent-gold)]" />
+                )}
+                <span className="truncate font-medium text-[var(--text-primary)]">
+                  {resilienceNotice ?? wakeLockNotice}
+                </span>
+              </div>
+
+              <div className="flex items-center gap-1.5 shrink-0">
+                {systemPaused && currentAyah && (
+                  <button
+                    type="button"
+                    onClick={resumeAfterInterruption}
+                    className="rounded-lg bg-[var(--accent-primary)] px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-[var(--accent-primary-hover)] cursor-pointer"
+                  >
+                    استئناف التلاوة
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (resilienceNotice) dismissResilienceNotice();
+                    if (wakeLockNotice) clearWakeLockNotice();
+                  }}
+                  aria-label="إخفاء التنبيه"
+                  className="rounded-lg p-1 text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] cursor-pointer"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
         {/* Interactive Seekbar */}
         <div className="relative h-1.5 w-full bg-[var(--bg-elevated)]">
           <div
@@ -182,13 +236,13 @@ export function AudioPlayerBar({
             </button>
           </div>
 
-          {/* Reciter Picker Button, Speed, Repeat & Close */}
+          {/* Reciter Picker Button, Speed, Repeat, Background/WakeLock Settings & Close */}
           <div className="flex w-full sm:w-auto items-center gap-1.5 sm:gap-2 flex-wrap justify-between sm:justify-end">
             <button
               type="button"
               onClick={() => setReciterModalOpen(true)}
               aria-label={`اختيار القارئ: ${activeReciter.name} (${activeReciter.style})`}
-              className="inline-flex items-center gap-2 max-w-[195px] sm:max-w-64 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1.5 text-start hover:border-[var(--accent-primary)]/45 transition-colors cursor-pointer"
+              className="inline-flex items-center gap-2 max-w-[175px] sm:max-w-60 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1.5 text-start hover:border-[var(--accent-primary)]/45 transition-colors cursor-pointer"
             >
               <div className="min-w-0 flex-1">
                 <p className="text-xs font-bold text-[var(--text-primary)] truncate">
@@ -229,6 +283,26 @@ export function AudioPlayerBar({
               <span className="hidden md:inline">{repeatBadgeText ?? 'تكرار'}</span>
             </button>
 
+            <button
+              type="button"
+              onClick={() => setAudioSettingsOpen(true)}
+              aria-label="إعدادات الصوت والخلفية والشاشة"
+              title="إعدادات التشغيل في الخلفية وإبقاء الشاشة مضاءة"
+              className={`relative inline-flex items-center justify-center rounded-xl border p-1.5 sm:px-2.5 sm:py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                wakeLockStatus === 'active' || settings.wakeLockMode !== 'off'
+                  ? 'border-[var(--accent-gold)]/50 bg-[var(--accent-gold)]/12 text-[var(--accent-gold)]'
+                  : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+              }`}
+            >
+              <Settings className="h-3.5 w-3.5" />
+              {wakeLockStatus === 'active' && (
+                <span
+                  aria-hidden="true"
+                  className="absolute -top-0.5 -end-0.5 h-2 w-2 rounded-full bg-emerald-500"
+                />
+              )}
+            </button>
+
             {currentAyah && (
               <button
                 type="button"
@@ -243,7 +317,7 @@ export function AudioPlayerBar({
           </div>
         </div>
 
-        {audioError && (
+        {audioError && !resilienceNotice && (
           <div className="border-t border-rose-500/20 bg-rose-500/10 px-4 py-1 text-center text-xs font-medium text-rose-700 dark:text-rose-300">
             {audioError}
           </div>
@@ -261,6 +335,11 @@ export function AudioPlayerBar({
         isOpen={repeatModalOpen}
         fallbackSurahNumber={fallbackFirstAyah?.surahNumber}
         onClose={() => setRepeatModalOpen(false)}
+      />
+
+      <AudioSettingsModal
+        isOpen={audioSettingsOpen}
+        onClose={() => setAudioSettingsOpen(false)}
       />
     </>
   );

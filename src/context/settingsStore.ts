@@ -1,5 +1,5 @@
 import { createContext } from 'react';
-import type { PlaybackSpeed, ThemeMode, UserSettings } from '../types/quran';
+import type { PlaybackSpeed, ThemeMode, UserSettings, WakeLockMode } from '../types/quran';
 
 export interface SettingsContextValue {
   settings: UserSettings;
@@ -11,6 +11,8 @@ export interface SettingsContextValue {
   setReciterId: (reciterId: string) => void;
   setPlaybackSpeed: (speed: PlaybackSpeed) => void;
   setShowTranslationInTafsir: (show: boolean) => void;
+  setBackgroundPlayback: (enabled: boolean) => void;
+  setWakeLockMode: (mode: WakeLockMode) => void;
   replaceSettings: (next: UserSettings) => void;
 }
 

@@ -27,11 +27,15 @@ try {
 
   const dataset = JSON.parse(fs.readFileSync(dataPath, 'utf8'));
   assert.equal(dataset.source.mushafEdition, 'quran-uthmani');
-  assert.ok(Array.isArray(dataset.coverage.extractedSurahs) && dataset.coverage.extractedSurahs.includes(2));
+  assert.ok(Array.isArray(dataset.coverage.extractedSurahs));
+  assert.ok(dataset.coverage.extractedSurahs.includes(2), 'extractedSurahs must include Al-Baqarah (2)');
+  assert.ok(dataset.coverage.extractedSurahs.includes(3), 'extractedSurahs must include Aal-Imran (3)');
   assert.equal(dataset.coverage.totalSurahs, 114);
 
   const validColorKeys = new Set(Object.keys(dataset.palette));
   assert.ok(validColorKeys.size >= 4);
+
+  const countsBySurah = new Map();
 
   for (const surahNum of dataset.coverage.extractedSurahs) {
     const surahData = dataset.surahs[String(surahNum)];
@@ -45,7 +49,7 @@ try {
 
     // Strict continuous coverage check from Ayah 1 to meta.numberOfAyahs (no gaps, overlaps, or extra verses)
     let expectedNextStart = 1;
-    let coveredCount = 0;
+    const coveredAyahs = new Set();
     const seenIds = new Set();
 
     for (const sec of sections) {
@@ -55,17 +59,21 @@ try {
       assert.equal(
         sec.startAyah,
         expectedNextStart,
-        `Continuity error at ${sec.id}: expected startAyah=${expectedNextStart}, got ${sec.startAyah}`,
+        `Continuity error in surah ${surahNum} at ${sec.id}: expected startAyah=${expectedNextStart}, got ${sec.startAyah}`,
       );
       assert.ok(
         sec.endAyah >= sec.startAyah && sec.endAyah <= meta.numberOfAyahs,
-        `Invalid endAyah at ${sec.id}: ${sec.startAyah}-${sec.endAyah} (max ${meta.numberOfAyahs})`,
+        `Invalid endAyah in surah ${surahNum} at ${sec.id}: ${sec.startAyah}-${sec.endAyah} (max ${meta.numberOfAyahs})`,
       );
       assert.ok(validColorKeys.has(sec.colorKey), `Invalid colorKey ${sec.colorKey} at ${sec.id}`);
       assert.ok(typeof sec.themeTitle === 'string' && sec.themeTitle.trim().length > 3, `Missing themeTitle at ${sec.id}`);
       assert.ok(typeof sec.marginLink === 'string' && sec.marginLink.trim().length > 5, `Missing marginLink at ${sec.id}`);
 
-      coveredCount += sec.endAyah - sec.startAyah + 1;
+      for (let a = sec.startAyah; a <= sec.endAyah; a++) {
+        assert.equal(coveredAyahs.has(a), false, `Overlapping ayah ${surahNum}:${a} in ${sec.id}`);
+        coveredAyahs.add(a);
+      }
+
       expectedNextStart = sec.endAyah + 1;
     }
 
@@ -74,11 +82,23 @@ try {
       meta.numberOfAyahs,
       `Surah ${surahNum} thematic coverage ended at ${expectedNextStart - 1}, expected ${meta.numberOfAyahs}`,
     );
-    assert.equal(coveredCount, meta.numberOfAyahs);
+    assert.equal(coveredAyahs.size, meta.numberOfAyahs);
+    for (let a = 1; a <= meta.numberOfAyahs; a++) {
+      assert.equal(coveredAyahs.has(a), true, `Missing ayah ${surahNum}:${a}`);
+    }
+
+    countsBySurah.set(surahNum, sections.length);
   }
 
-  const baqarahCount = dataset.surahs['2'].sections.length;
-  console.log(`✅ [validateThematic] Verified Al-Baqarah (${baqarahCount} sections covering ayahs 1..286 continuously with zero gaps or overlaps).`);
+  // Explicit assertions for Al-Baqarah (1..286) and Aal-Imran (1..200)
+  assert.equal(dataset.surahs['2'].totalAyahs, 286);
+  assert.equal(dataset.surahs['3'].totalAyahs, 200);
+  assert.equal(dataset.surahs['3'].sections[0].startAyah, 1);
+  assert.equal(dataset.surahs['3'].sections.at(-1).endAyah, 200);
+
+  console.log(
+    `✅ [validateThematic] Verified Al-Baqarah (${countsBySurah.get(2)} sections, 1..286) and Aal-Imran (${countsBySurah.get(3)} sections, 1..200) continuously with zero gaps or overlaps.`,
+  );
 } finally {
   if (fs.existsSync(tmpMeta)) fs.unlinkSync(tmpMeta);
 }

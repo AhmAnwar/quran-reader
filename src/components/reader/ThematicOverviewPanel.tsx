@@ -47,7 +47,7 @@ export function ThematicOverviewPanel({
                 التفصيل الموضوعي لتسهيل الحفظ
               </h3>
               <span className="rounded-md bg-[var(--bg-elevated)] px-2 py-0.5 text-[10px] font-semibold text-[var(--accent-primary)]">
-                البقرة وآل عمران والنساء
+                البقرة وآل عمران والنساء والمائدة
               </span>
             </div>
             <p className="text-xs text-[var(--text-secondary)]">
@@ -77,7 +77,8 @@ export function ThematicOverviewPanel({
           <Info className="h-4 w-4 shrink-0 text-[var(--accent-gold)] mt-0.5" />
           <span>
             {THEMATIC_COVERAGE.note} انتقل إلى <strong>سورة البقرة</strong> (١–٢٨٦) أو{' '}
-            <strong>سورة آل عمران</strong> (١–٢٠٠) أو <strong>سورة النساء</strong> (١–١٧٦) لمعاينة التفصيل الموضوعي الكامل.
+            <strong>سورة آل عمران</strong> (١–٢٠٠) أو <strong>سورة النساء</strong> (١–١٧٦) أو{' '}
+            <strong>سورة المائدة</strong> (١–١٢٠) لمعاينة التفصيل الموضوعي الكامل.
           </span>
         </div>
       )}

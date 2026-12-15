@@ -32,6 +32,7 @@ try {
   assert.ok(dataset.coverage.extractedSurahs.includes(3), 'extractedSurahs must include Aal-Imran (3)');
   assert.ok(dataset.coverage.extractedSurahs.includes(4), 'extractedSurahs must include An-Nisa (4)');
   assert.ok(dataset.coverage.extractedSurahs.includes(5), 'extractedSurahs must include Al-Maidah (5)');
+  assert.ok(dataset.coverage.extractedSurahs.includes(6), 'extractedSurahs must include Al-An\'am (6)');
   assert.equal(dataset.coverage.totalSurahs, 114);
 
   const validColorKeys = new Set(Object.keys(dataset.palette));
@@ -157,8 +158,54 @@ try {
     assert.equal(alMaidahCovered.has(a), true, `Missing Al-Maidah ayah ${a}`);
   }
 
+  // Explicit assertions for Al-An'am (6: 1..165 per Madinah Mushaf)
+  const alAnamMeta = surahMap.get(6);
+  assert.ok(alAnamMeta && alAnamMeta.numberOfAyahs === 165, 'SURAH_META must confirm Al-An\'am has 165 ayahs');
+  const alAnam = dataset.surahs['6'];
+  assert.ok(alAnam, 'Al-An\'am (6) thematic data must exist');
+  assert.equal(alAnam.surahNumber, 6);
+  assert.equal(alAnam.totalAyahs, 165);
+  assert.equal(alAnam.sections[0].startAyah, 1, 'Al-An\'am thematic coverage must start at Ayah 1');
+  assert.equal(alAnam.sections.at(-1).endAyah, 165, 'Al-An\'am thematic coverage must end at Ayah 165');
+
+  let alAnamExpectedStart = 1;
+  const alAnamCovered = new Set();
+  const seenAlAnamIds = new Set();
+  for (const sec of alAnam.sections) {
+    assert.ok(typeof sec.id === 'string' && !seenAlAnamIds.has(sec.id), `Duplicate id in Al-An'am: ${sec.id}`);
+    seenAlAnamIds.add(sec.id);
+    assert.equal(
+      sec.startAyah,
+      alAnamExpectedStart,
+      `Continuity gap/jump in Al-An'am at ${sec.id}: expected ${alAnamExpectedStart}, got ${sec.startAyah}`,
+    );
+    assert.ok(sec.endAyah >= sec.startAyah && sec.endAyah <= 165, `Out-of-range ayah in Al-An'am ${sec.id}`);
+    assert.ok(
+      typeof sec.themeTitle === 'string' && sec.themeTitle.trim().length > 3 && /[\u0600-\u06FF]/.test(sec.themeTitle),
+      `Missing Arabic themeTitle in Al-An'am ${sec.id}`,
+    );
+    assert.ok(
+      typeof sec.marginLink === 'string' && sec.marginLink.trim().length > 5 && /[\u0600-\u06FF]/.test(sec.marginLink),
+      `Missing Arabic marginLink in Al-An'am ${sec.id}`,
+    );
+    assert.ok(
+      typeof sec.mushafPageStart === 'number' && sec.mushafPageStart >= 128 && sec.mushafPageStart <= 150,
+      `Invalid mushafPageStart in Al-An'am ${sec.id}: ${sec.mushafPageStart}`,
+    );
+    for (let a = sec.startAyah; a <= sec.endAyah; a++) {
+      assert.equal(alAnamCovered.has(a), false, `Duplicate/overlapping ayah ${a} in Al-An'am`);
+      alAnamCovered.add(a);
+    }
+    alAnamExpectedStart = sec.endAyah + 1;
+  }
+  assert.equal(alAnamExpectedStart - 1, 165, 'Al-An\'am sequential end must equal 165');
+  assert.equal(alAnamCovered.size, 165, 'Al-An\'am must cover exactly 165 unique ayahs');
+  for (let a = 1; a <= 165; a++) {
+    assert.equal(alAnamCovered.has(a), true, `Missing Al-An'am ayah ${a}`);
+  }
+
   console.log(
-    `✅ [validateThematic] Verified Al-Baqarah (${countsBySurah.get(2)} sections, 1..286), Aal-Imran (${countsBySurah.get(3)} sections, 1..200), An-Nisa (${countsBySurah.get(4)} sections, 1..176), and Al-Maidah (${countsBySurah.get(5)} sections, 1..120) continuously with zero gaps or overlaps.`,
+    `✅ [validateThematic] Verified Al-Baqarah (${countsBySurah.get(2)} sections, 1..286), Aal-Imran (${countsBySurah.get(3)} sections, 1..200), An-Nisa (${countsBySurah.get(4)} sections, 1..176), Al-Maidah (${countsBySurah.get(5)} sections, 1..120), and Al-An'am (${countsBySurah.get(6)} sections, 1..165) continuously with zero gaps or overlaps.`,
   );
 } finally {
   if (fs.existsSync(tmpMeta)) fs.unlinkSync(tmpMeta);

@@ -30,6 +30,7 @@ try {
   assert.ok(Array.isArray(dataset.coverage.extractedSurahs));
   assert.ok(dataset.coverage.extractedSurahs.includes(2), 'extractedSurahs must include Al-Baqarah (2)');
   assert.ok(dataset.coverage.extractedSurahs.includes(3), 'extractedSurahs must include Aal-Imran (3)');
+  assert.ok(dataset.coverage.extractedSurahs.includes(4), 'extractedSurahs must include An-Nisa (4)');
   assert.equal(dataset.coverage.totalSurahs, 114);
 
   const validColorKeys = new Set(Object.keys(dataset.palette));
@@ -90,14 +91,30 @@ try {
     countsBySurah.set(surahNum, sections.length);
   }
 
-  // Explicit assertions for Al-Baqarah (1..286) and Aal-Imran (1..200)
+  // Explicit assertions for Al-Baqarah (1..286), Aal-Imran (1..200), and An-Nisa (1..176)
   assert.equal(dataset.surahs['2'].totalAyahs, 286);
   assert.equal(dataset.surahs['3'].totalAyahs, 200);
   assert.equal(dataset.surahs['3'].sections[0].startAyah, 1);
   assert.equal(dataset.surahs['3'].sections.at(-1).endAyah, 200);
+  const anNisa = dataset.surahs['4'];
+  assert.ok(anNisa, 'An-Nisa (4) thematic data must exist');
+  assert.equal(anNisa.totalAyahs, 176);
+  assert.equal(anNisa.sections[0].startAyah, 1);
+  assert.equal(anNisa.sections.at(-1).endAyah, 176);
+  const anNisaCovered = new Set();
+  for (const sec of anNisa.sections) {
+    assert.ok(sec.marginLink && sec.marginLink.trim().length > 5, `Empty marginLink in An-Nisa ${sec.id}`);
+    for (let a = sec.startAyah; a <= sec.endAyah; a++) {
+      assert.equal(anNisaCovered.has(a), false, `Duplicate ayah ${a} in An-Nisa`);
+      anNisaCovered.add(a);
+    }
+  }
+  for (let a = 1; a <= 176; a++) {
+    assert.equal(anNisaCovered.has(a), true, `Missing An-Nisa ayah ${a}`);
+  }
 
   console.log(
-    `✅ [validateThematic] Verified Al-Baqarah (${countsBySurah.get(2)} sections, 1..286) and Aal-Imran (${countsBySurah.get(3)} sections, 1..200) continuously with zero gaps or overlaps.`,
+    `✅ [validateThematic] Verified Al-Baqarah (${countsBySurah.get(2)} sections, 1..286), Aal-Imran (${countsBySurah.get(3)} sections, 1..200), and An-Nisa (${countsBySurah.get(4)} sections, 1..176) continuously with zero gaps or overlaps.`,
   );
 } finally {
   if (fs.existsSync(tmpMeta)) fs.unlinkSync(tmpMeta);

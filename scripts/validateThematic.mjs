@@ -35,6 +35,7 @@ try {
   assert.ok(dataset.coverage.extractedSurahs.includes(6), 'extractedSurahs must include Al-An\'am (6)');
   assert.ok(dataset.coverage.extractedSurahs.includes(7), 'extractedSurahs must include Al-A\'raf (7)');
   assert.ok(dataset.coverage.extractedSurahs.includes(8), 'extractedSurahs must include Al-Anfal (8)');
+  assert.ok(dataset.coverage.extractedSurahs.includes(9), 'extractedSurahs must include At-Tawbah (9)');
   assert.equal(dataset.coverage.totalSurahs, 114);
 
   const validColorKeys = new Set(Object.keys(dataset.palette));
@@ -303,8 +304,60 @@ try {
     assert.equal(alAnfalCovered.has(a), true, `Missing Al-Anfal ayah ${a}`);
   }
 
+  // Explicit assertions for At-Tawbah (9: 1..129 per Madinah Mushaf)
+  const atTawbahMeta = surahMap.get(9);
+  assert.ok(
+    atTawbahMeta && atTawbahMeta.number === 9 && atTawbahMeta.numberOfAyahs === 129 && atTawbahMeta.startPage === 187,
+    'SURAH_META must confirm At-Tawbah has 129 ayahs starting on page 187',
+  );
+  const atTawbah = dataset.surahs['9'];
+  assert.ok(atTawbah, 'At-Tawbah (9) thematic data must exist');
+  assert.equal(atTawbah.surahNumber, 9);
+  assert.equal(atTawbah.totalAyahs, 129);
+  assert.ok(Array.isArray(atTawbah.sections) && atTawbah.sections.length > 0, 'At-Tawbah sections must be non-empty');
+  assert.equal(atTawbah.sections[0].startAyah, 1, 'At-Tawbah thematic coverage must start at Ayah 1');
+  assert.equal(atTawbah.sections.at(-1).endAyah, 129, 'At-Tawbah thematic coverage must end at Ayah 129');
+
+  let atTawbahExpectedStart = 1;
+  const atTawbahCovered = new Set();
+  const seenAtTawbahIds = new Set();
+  for (const sec of atTawbah.sections) {
+    assert.ok(typeof sec.id === 'string' && !seenAtTawbahIds.has(sec.id), `Duplicate id in At-Tawbah: ${sec.id}`);
+    seenAtTawbahIds.add(sec.id);
+    assert.ok(validColorKeys.has(sec.colorKey), `Invalid colorKey ${sec.colorKey} in At-Tawbah ${sec.id}`);
+    assert.equal(
+      sec.startAyah,
+      atTawbahExpectedStart,
+      `Continuity gap/jump in At-Tawbah at ${sec.id}: expected ${atTawbahExpectedStart}, got ${sec.startAyah}`,
+    );
+    assert.ok(sec.endAyah >= sec.startAyah && sec.endAyah <= 129, `Out-of-range ayah in At-Tawbah ${sec.id}`);
+    assert.ok(
+      typeof sec.themeTitle === 'string' && sec.themeTitle.trim().length > 3 && /[\u0600-\u06FF]/.test(sec.themeTitle),
+      `Missing Arabic themeTitle in At-Tawbah ${sec.id}`,
+    );
+    assert.ok(
+      typeof sec.marginLink === 'string' && sec.marginLink.trim().length > 5 && /[\u0600-\u06FF]/.test(sec.marginLink),
+      `Missing Arabic marginLink in At-Tawbah ${sec.id}`,
+    );
+    assert.ok(
+      typeof sec.mushafPageStart === 'number' && sec.mushafPageStart >= 187 && sec.mushafPageStart <= 207,
+      `Invalid mushafPageStart in At-Tawbah ${sec.id}: ${sec.mushafPageStart}`,
+    );
+    for (let a = sec.startAyah; a <= sec.endAyah; a++) {
+      assert.equal(atTawbahCovered.has(a), false, `Duplicate/overlapping ayah ${a} in At-Tawbah`);
+      atTawbahCovered.add(a);
+    }
+    atTawbahExpectedStart = sec.endAyah + 1;
+  }
+  assert.equal(seenAtTawbahIds.size, atTawbah.sections.length, 'All At-Tawbah section IDs must be unique');
+  assert.equal(atTawbahExpectedStart - 1, 129, 'At-Tawbah sequential end must equal 129');
+  assert.equal(atTawbahCovered.size, 129, 'At-Tawbah must cover exactly 129 unique ayahs');
+  for (let a = 1; a <= 129; a++) {
+    assert.equal(atTawbahCovered.has(a), true, `Missing At-Tawbah ayah ${a}`);
+  }
+
   console.log(
-    `✅ [validateThematic] Verified Al-Baqarah (${countsBySurah.get(2)} sections, 1..286), Aal-Imran (${countsBySurah.get(3)} sections, 1..200), An-Nisa (${countsBySurah.get(4)} sections, 1..176), Al-Maidah (${countsBySurah.get(5)} sections, 1..120), Al-An'am (${countsBySurah.get(6)} sections, 1..165), Al-A'raf (${countsBySurah.get(7)} sections, 1..206), and Al-Anfal (${countsBySurah.get(8)} sections, 1..75) continuously with zero gaps or overlaps.`,
+    `✅ [validateThematic] Verified Al-Baqarah (${countsBySurah.get(2)} sections, 1..286), Aal-Imran (${countsBySurah.get(3)} sections, 1..200), An-Nisa (${countsBySurah.get(4)} sections, 1..176), Al-Maidah (${countsBySurah.get(5)} sections, 1..120), Al-An'am (${countsBySurah.get(6)} sections, 1..165), Al-A'raf (${countsBySurah.get(7)} sections, 1..206), Al-Anfal (${countsBySurah.get(8)} sections, 1..75), and At-Tawbah (${countsBySurah.get(9)} sections, 1..129) continuously with zero gaps or overlaps.`,
   );
 } finally {
   if (fs.existsSync(tmpMeta)) fs.unlinkSync(tmpMeta);

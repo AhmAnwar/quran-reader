@@ -216,9 +216,9 @@ export default function App() {
                   }
                 : undefined
             }
-            className={`min-w-0 flex-1 px-3 sm:px-6 lg:px-8 ${
-              settings.headerCollapsed ? 'pt-14' : 'pt-5'
-            } ${showAudioPlayerBar ? '' : 'pb-12'}`}
+            className={`min-w-0 flex-1 px-3 sm:px-6 ${
+              settings.sidebarOpen ? 'lg:px-8' : 'lg:ps-28 lg:pe-8'
+            } ${settings.headerCollapsed ? 'pt-14' : 'pt-5'} ${showAudioPlayerBar ? '' : 'pb-12'}`}
           >
             <ContinueReadingBanner onContinue={handleJumpToAyah} />
             <QuranReader

@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { BellRing, Clock, X } from 'lucide-react';
 import { usePrayer } from '../../hooks/usePrayer';
+import { useSettings } from '../../hooks/useSettings';
 
 interface PrayerArrivalToastProps {
   onOpenPrayerSection: () => void;
@@ -15,6 +16,7 @@ const AUTO_DISMISS_MS = 20000;
  */
 export function PrayerArrivalToast({ onOpenPrayerSection }: PrayerArrivalToastProps) {
   const { arrivedPrayerAlert, dismissPrayerAlert } = usePrayer();
+  const { settings } = useSettings();
 
   useEffect(() => {
     if (!arrivedPrayerAlert) return;
@@ -30,7 +32,12 @@ export function PrayerArrivalToast({ onOpenPrayerSection }: PrayerArrivalToastPr
     <div
       role="status"
       aria-live="polite"
-      className="fixed top-[11rem] md:top-[6.5rem] inset-x-3 sm:inset-x-auto sm:end-5 sm:w-96 z-40 rounded-2xl border border-[var(--accent-gold)]/55 bg-[var(--bg-surface)]/95 p-3.5 shadow-xl backdrop-blur"
+      style={{
+        top: settings.headerCollapsed
+          ? '3.5rem'
+          : 'calc(var(--header-height, 6.25rem) + 0.75rem)',
+      }}
+      className="fixed inset-x-3 sm:inset-x-auto sm:end-5 sm:w-96 z-50 rounded-2xl border border-[var(--accent-gold)]/55 bg-[var(--bg-surface)]/95 p-3.5 shadow-xl backdrop-blur transition-[top] duration-200"
     >
       <div className="flex items-start gap-3">
         <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--accent-gold)]/15 text-[var(--accent-gold)]">

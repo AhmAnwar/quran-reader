@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   AlertTriangle,
+  ChevronDown,
   ChevronUp,
   Loader2,
+  Maximize2,
   Pause,
   Play,
   RefreshCw,
@@ -36,7 +38,7 @@ export function AudioPlayerBar({
   fallbackQueue,
   onNavigateToCurrentAyah,
 }: AudioPlayerBarProps) {
-  const { settings, setReciterId, setPlaybackSpeed } = useSettings();
+  const { settings, setReciterId, setPlaybackSpeed, toggleAudioBarCollapsed } = useSettings();
   const {
     currentAyah,
     isPlaying,
@@ -66,9 +68,10 @@ export function AudioPlayerBar({
   const [reciterModalOpen, setReciterModalOpen] = useState(false);
   const [audioSettingsOpen, setAudioSettingsOpen] = useState(false);
   const barRef = useRef<HTMLDivElement>(null);
+  const miniPillRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const el = barRef.current;
+    const el = settings.audioBarCollapsed ? miniPillRef.current : barRef.current;
     if (!el) return;
     const syncHeight = () => {
       document.documentElement.style.setProperty(
@@ -88,7 +91,7 @@ export function AudioPlayerBar({
       observer.disconnect();
       document.documentElement.style.setProperty('--audio-bar-height', '0px');
     };
-  }, []);
+  }, [settings.audioBarCollapsed]);
 
   const activeReciter = getReciterById(settings.reciterId);
 
@@ -121,12 +124,75 @@ export function AudioPlayerBar({
 
   return (
     <>
-      <div
-        ref={barRef}
-        role="region"
-        aria-label="المشغل الصوتي للقرآن الكريم"
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 backdrop-blur-md shadow-[0_-8px_24px_-12px_rgba(0,0,0,0.18)]"
-      >
+      {settings.audioBarCollapsed ? (
+        <div
+          ref={miniPillRef}
+          role="region"
+          aria-label="المشغل الصوتي المصغر للقرآن الكريم"
+          className="fixed bottom-3 end-3 z-40 flex max-w-[calc(100vw-1.5rem)] items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)]/92 px-2.5 py-1.5 shadow-lg backdrop-blur-md"
+        >
+          <button
+            type="button"
+            onClick={handlePrimaryPlay}
+            disabled={!currentAyah && !fallbackFirstAyah}
+            aria-label={isPlaying ? 'إيقاف مؤقت' : 'تشغيل التلاوة'}
+            title={isPlaying ? 'إيقاف مؤقت' : 'تشغيل التلاوة'}
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--accent-primary)] text-white shadow-xs hover:bg-[var(--accent-primary-hover)] disabled:opacity-40 transition-colors cursor-pointer"
+          >
+            {isBuffering ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : isPlaying ? (
+              <Pause className="h-4 w-4" />
+            ) : (
+              <Play className="h-4 w-4 translate-x-[-1px]" />
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              if (currentAyah) {
+                onNavigateToCurrentAyah(currentAyah.surahNumber, currentAyah.numberInSurah);
+              } else {
+                toggleAudioBarCollapsed();
+              }
+            }}
+            className="min-w-0 max-w-[180px] sm:max-w-[230px] text-start cursor-pointer"
+            title={
+              currentAyah
+                ? `${currentAyah.surahName} — آية ${toArabicDigits(currentAyah.numberInSurah)} (${activeReciter.name})`
+                : activeReciter.name
+            }
+          >
+            <p className="truncate text-xs font-bold text-[var(--text-primary)]">
+              {currentAyah
+                ? `${currentAyah.surahName} • آية ${toArabicDigits(currentAyah.numberInSurah)}`
+                : activeReciter.name}
+            </p>
+            {currentAyah && (
+              <p className="truncate text-[10px] text-[var(--text-secondary)]">
+                {activeReciter.name}
+              </p>
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={toggleAudioBarCollapsed}
+            aria-label="توسيع المشغل الصوتي"
+            title="توسيع المشغل الصوتي"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:border-[var(--accent-primary)]/45 hover:text-[var(--accent-primary)] transition-colors cursor-pointer"
+          >
+            <Maximize2 className="h-3.5 w-3.5" />
+          </button>
+        </div>
+      ) : (
+        <div
+          ref={barRef}
+          role="region"
+          aria-label="المشغل الصوتي للقرآن الكريم"
+          className="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 backdrop-blur-md shadow-[0_-8px_24px_-12px_rgba(0,0,0,0.18)]"
+        >
         {/* Concise Background/WakeLock/Retry Status Banner */}
         {(resilienceNotice || wakeLockNotice) && (
           <div className="border-b border-[var(--border-subtle)] bg-[var(--bg-elevated)]/90 px-3 py-1.5 text-xs">
@@ -339,6 +405,16 @@ export function AudioPlayerBar({
                 <X className="h-4 w-4" />
               </button>
             )}
+
+            <button
+              type="button"
+              onClick={toggleAudioBarCollapsed}
+              aria-label="تصغير المشغل الصوتي"
+              title="تصغير المشغل الصوتي إلى كبسولة عائمة"
+              className="inline-flex items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-1.5 text-[var(--text-secondary)] hover:border-[var(--accent-primary)]/45 hover:text-[var(--accent-primary)] transition-colors cursor-pointer"
+            >
+              <ChevronDown className="h-4 w-4" />
+            </button>
           </div>
         </div>
 
@@ -348,6 +424,7 @@ export function AudioPlayerBar({
           </div>
         )}
       </div>
+      )}
 
       <ReciterPickerModal
         isOpen={reciterModalOpen}

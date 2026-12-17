@@ -67,8 +67,16 @@ export function PrayerSection({ hasBottomAudioBar }: PrayerSectionProps) {
 
   return (
     <main
+      style={
+        hasBottomAudioBar
+          ? {
+              paddingBottom: 'calc(var(--audio-bar-height, 6.5rem) + 1.25rem)',
+              scrollPaddingBottom: 'calc(var(--audio-bar-height, 6.5rem) + 1.25rem)',
+            }
+          : undefined
+      }
       className={`mx-auto w-full max-w-7xl flex-1 px-3 py-5 sm:px-6 lg:px-8 space-y-5 ${
-        hasBottomAudioBar ? 'pb-32' : 'pb-12'
+        hasBottomAudioBar ? '' : 'pb-12'
       }`}
     >
       {/* Top Location & Fiqh Method Cards */}

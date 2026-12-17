@@ -36,6 +36,9 @@ export const DEFAULT_SETTINGS: UserSettings = {
   prayerCalculationMethod: DEFAULT_PRAYER_METHOD_ID,
   asrSchool: DEFAULT_ASR_SCHOOL,
   showThematicDetails: false,
+  sidebarOpen: true,
+  headerCollapsed: false,
+  audioBarCollapsed: false,
 };
 
 export const DEFAULT_REPEAT_SETTINGS: RepeatSettings = {
@@ -94,6 +97,18 @@ export const storageService = {
         typeof stored.showThematicDetails === 'boolean'
           ? stored.showThematicDetails
           : DEFAULT_SETTINGS.showThematicDetails,
+      sidebarOpen:
+        typeof stored.sidebarOpen === 'boolean'
+          ? stored.sidebarOpen
+          : DEFAULT_SETTINGS.sidebarOpen,
+      headerCollapsed:
+        typeof stored.headerCollapsed === 'boolean'
+          ? stored.headerCollapsed
+          : DEFAULT_SETTINGS.headerCollapsed,
+      audioBarCollapsed:
+        typeof stored.audioBarCollapsed === 'boolean'
+          ? stored.audioBarCollapsed
+          : DEFAULT_SETTINGS.audioBarCollapsed,
     };
   },
 

@@ -92,6 +92,9 @@ export interface UserSettings {
   prayerCalculationMethod: number;
   asrSchool: 0 | 1;
   showThematicDetails: boolean;
+  sidebarOpen: boolean;
+  headerCollapsed: boolean;
+  audioBarCollapsed: boolean;
 }
 
 export interface RepeatSettings {

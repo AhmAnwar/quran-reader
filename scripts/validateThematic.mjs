@@ -39,6 +39,7 @@ try {
   assert.ok(dataset.coverage.extractedSurahs.includes(10), 'extractedSurahs must include Yunus (10)');
   assert.ok(dataset.coverage.extractedSurahs.includes(11), 'extractedSurahs must include Hud (11)');
   assert.ok(dataset.coverage.extractedSurahs.includes(12), 'extractedSurahs must include Yusuf (12)');
+  assert.ok(dataset.coverage.extractedSurahs.includes(13), 'extractedSurahs must include Ar-Ra\'d (13)');
   assert.equal(dataset.coverage.totalSurahs, 114);
 
   const validColorKeys = new Set(Object.keys(dataset.palette));
@@ -515,8 +516,60 @@ try {
     assert.equal(yusufCovered.has(a), true, `Missing Yusuf ayah ${a}`);
   }
 
+  // Explicit assertions for Ar-Ra'd (13: 1..43 per Madinah Mushaf)
+  const raadMeta = surahMap.get(13);
+  assert.ok(
+    raadMeta && raadMeta.number === 13 && raadMeta.numberOfAyahs === 43 && raadMeta.startPage === 249,
+    'SURAH_META must confirm Ar-Ra\'d has 43 ayahs starting on page 249',
+  );
+  const raad = dataset.surahs['13'];
+  assert.ok(raad, 'Ar-Ra\'d (13) thematic data must exist');
+  assert.equal(raad.surahNumber, 13);
+  assert.equal(raad.totalAyahs, 43);
+  assert.ok(Array.isArray(raad.sections) && raad.sections.length > 0, 'Ar-Ra\'d sections must be non-empty');
+  assert.equal(raad.sections[0].startAyah, 1, 'Ar-Ra\'d thematic coverage must start at Ayah 1');
+  assert.equal(raad.sections.at(-1).endAyah, 43, 'Ar-Ra\'d thematic coverage must end at Ayah 43');
+
+  let raadExpectedStart = 1;
+  const raadCovered = new Set();
+  const seenRaadIds = new Set();
+  for (const sec of raad.sections) {
+    assert.ok(typeof sec.id === 'string' && !seenRaadIds.has(sec.id), `Duplicate id in Ar-Ra'd: ${sec.id}`);
+    seenRaadIds.add(sec.id);
+    assert.ok(validColorKeys.has(sec.colorKey), `Invalid colorKey ${sec.colorKey} in Ar-Ra'd ${sec.id}`);
+    assert.equal(
+      sec.startAyah,
+      raadExpectedStart,
+      `Continuity gap/jump in Ar-Ra'd at ${sec.id}: expected ${raadExpectedStart}, got ${sec.startAyah}`,
+    );
+    assert.ok(sec.endAyah >= sec.startAyah && sec.endAyah <= 43, `Out-of-range ayah in Ar-Ra'd ${sec.id}`);
+    assert.ok(
+      typeof sec.themeTitle === 'string' && sec.themeTitle.trim().length > 3 && /[\u0600-\u06FF]/.test(sec.themeTitle),
+      `Missing Arabic themeTitle in Ar-Ra'd ${sec.id}`,
+    );
+    assert.ok(
+      typeof sec.marginLink === 'string' && sec.marginLink.trim().length > 5 && /[\u0600-\u06FF]/.test(sec.marginLink),
+      `Missing Arabic marginLink in Ar-Ra'd ${sec.id}`,
+    );
+    assert.ok(
+      typeof sec.mushafPageStart === 'number' && sec.mushafPageStart >= 249 && sec.mushafPageStart <= 255,
+      `Invalid mushafPageStart in Ar-Ra'd ${sec.id}: ${sec.mushafPageStart}`,
+    );
+    for (let a = sec.startAyah; a <= sec.endAyah; a++) {
+      assert.equal(raadCovered.has(a), false, `Duplicate/overlapping ayah ${a} in Ar-Ra'd`);
+      raadCovered.add(a);
+    }
+    raadExpectedStart = sec.endAyah + 1;
+  }
+  assert.equal(seenRaadIds.size, raad.sections.length, 'All Ar-Ra\'d section IDs must be unique');
+  assert.equal(raadExpectedStart - 1, 43, 'Ar-Ra\'d sequential end must equal 43');
+  assert.equal(raadCovered.size, 43, 'Ar-Ra\'d must cover exactly 43 unique ayahs');
+  for (let a = 1; a <= 43; a++) {
+    assert.equal(raadCovered.has(a), true, `Missing Ar-Ra'd ayah ${a}`);
+  }
+
   console.log(
-    `✅ [validateThematic] Verified Al-Baqarah (${countsBySurah.get(2)} sections, 1..286), Aal-Imran (${countsBySurah.get(3)} sections, 1..200), An-Nisa (${countsBySurah.get(4)} sections, 1..176), Al-Maidah (${countsBySurah.get(5)} sections, 1..120), Al-An'am (${countsBySurah.get(6)} sections, 1..165), Al-A'raf (${countsBySurah.get(7)} sections, 1..206), Al-Anfal (${countsBySurah.get(8)} sections, 1..75), At-Tawbah (${countsBySurah.get(9)} sections, 1..129), Yunus (${countsBySurah.get(10)} sections, 1..109), Hud (${countsBySurah.get(11)} sections, 1..123), and Yusuf (${countsBySurah.get(12)} sections, 1..111) continuously with zero gaps or overlaps.`,
+    `✅ [validateThematic] Verified Al-Baqarah (${countsBySurah.get(2)} sections, 1..286), Aal-Imran (${countsBySurah.get(3)} sections, 1..200), An-Nisa (${countsBySurah.get(4)} sections, 1..176), Al-Maidah (${countsBySurah.get(5)} sections, 1..120), Al-An'am (${countsBySurah.get(6)} sections, 1..165), Al-A'raf (${countsBySurah.get(7)} sections, 1..206), Al-Anfal (${countsBySurah.get(8)} sections, 1..75), At-Tawbah (${countsBySurah.get(9)} sections, 1..129), Yunus (${countsBySurah.get(10)} sections, 1..109), Hud (${countsBySurah.get(11)} sections, 1..123), Yusuf (${countsBySurah.get(12)} sections, 1..111), and Ar-Ra'd (${countsBySurah.get(13)} sections, 1..43) continuously with zero gaps or overlaps.`,
   );
 } finally {
   if (fs.existsSync(tmpMeta)) fs.unlinkSync(tmpMeta);

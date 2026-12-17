@@ -7,6 +7,8 @@ import {
   Menu,
   Minus,
   Moon,
+  PanelTopClose,
+  PanelTopOpen,
   Plus,
   ScrollText,
   Search,
@@ -59,11 +61,16 @@ export function Header({
   onOpenBookmarks,
   onOpenBackup,
 }: HeaderProps) {
-  const { settings, toggleTheme, increaseFontSize, decreaseFontSize } = useSettings();
+  const { settings, toggleTheme, increaseFontSize, decreaseFontSize, toggleHeaderCollapsed } =
+    useSettings();
   const { bookmarks } = useBookmarks();
   const headerRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
+    if (settings.headerCollapsed) {
+      document.documentElement.style.setProperty('--header-height', '0px');
+      return;
+    }
     const el = headerRef.current;
     if (!el) return;
     const syncHeight = () => {
@@ -77,16 +84,25 @@ export function Header({
     const observer = new ResizeObserver(syncHeight);
     observer.observe(el);
     return () => observer.disconnect();
-  }, []);
+  }, [settings.headerCollapsed]);
 
   const meta = SECTION_META[activeSection];
   const hasSidebar = activeSection !== 'prayer';
 
   return (
-    <header
-      ref={headerRef}
-      className="sticky top-0 z-30 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 backdrop-blur"
-    >
+    <>
+      <div
+        aria-hidden={settings.headerCollapsed}
+        className={`sticky top-0 z-30 transition-[max-height,opacity] duration-300 ease-in-out ${
+          settings.headerCollapsed
+            ? 'max-h-0 opacity-0 overflow-hidden pointer-events-none invisible'
+            : 'max-h-[420px] opacity-100 overflow-visible'
+        }`}
+      >
+        <header
+          ref={headerRef}
+          className="border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 backdrop-blur"
+        >
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-3 py-2.5 sm:px-5">
         <div className="flex items-center gap-2 sm:gap-3">
           {hasSidebar && (
@@ -276,6 +292,16 @@ export function Header({
               </>
             )}
           </button>
+
+          <button
+            type="button"
+            onClick={toggleHeaderCollapsed}
+            aria-label="طيّ الشريط العلوي"
+            title="طيّ الشريط العلوي لتوسيع مساحة القراءة"
+            className="inline-flex items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-2 text-[var(--text-secondary)] hover:border-[var(--accent-primary)]/40 hover:text-[var(--accent-primary)] transition-colors cursor-pointer"
+          >
+            <PanelTopClose className="h-4 w-4" />
+          </button>
         </div>
 
         {/* Mobile/tablet section switcher row (2x2 grid fits 390px cleanly) */}
@@ -338,5 +364,20 @@ export function Header({
         </div>
       </div>
     </header>
+      </div>
+
+      {settings.headerCollapsed && (
+        <button
+          type="button"
+          onClick={toggleHeaderCollapsed}
+          aria-label="إظهار الشريط العلوي"
+          title="إظهار الشريط العلوي"
+          className="fixed top-3 end-3 z-40 inline-flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)]/80 backdrop-blur-md px-3 py-1.5 text-xs font-semibold text-[var(--text-primary)] shadow-md hover:bg-[var(--bg-surface)] hover:border-[var(--accent-primary)]/50 hover:text-[var(--accent-primary)] transition-all cursor-pointer"
+        >
+          <PanelTopOpen className="h-4 w-4 text-[var(--accent-primary)]" />
+          <span className="hidden sm:inline">إظهار الشريط العلوي</span>
+        </button>
+      )}
+    </>
   );
 }

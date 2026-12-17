@@ -18,6 +18,7 @@ import { TafsirDrawer } from './components/tafsir/TafsirDrawer';
 import { useAudioPlayer } from './hooks/useAudioPlayer';
 import { useBookmarks } from './hooks/useBookmarks';
 import { useQuranQuery } from './hooks/useQuranQuery';
+import { useSettings } from './hooks/useSettings';
 import { stripLeadingBismillah } from './services/quranApi';
 import type { AdhkarItem } from './types/adhkar';
 import type { NawawiHadith } from './types/nawawi';
@@ -43,6 +44,7 @@ export default function App() {
   const [sharePayload, setSharePayload] = useState<SharePayload | null>(null);
 
   const shouldSaveOnLoadRef = useRef(false);
+  const { settings, setSidebarOpen, toggleSidebar } = useSettings();
   const { updateProgress } = useBookmarks();
   const { collection, loading, error, retry } = useQuranQuery(mode, activeId);
   const {
@@ -186,13 +188,22 @@ export default function App() {
       />
 
       {activeSection === 'quran' && (
-        <div className="mx-auto flex w-full max-w-7xl flex-1">
+        <div
+          className={`mx-auto flex w-full flex-1 transition-[max-width] duration-300 ${
+            settings.sidebarOpen ? 'max-w-7xl' : 'max-w-full'
+          }`}
+        >
           <SidebarIndex
             mode={mode}
             activeId={activeId}
             isOpenMobile={quranSidebarOpen}
+            isOpenDesktop={settings.sidebarOpen}
+            headerCollapsed={settings.headerCollapsed}
             hasBottomAudioBar={showAudioPlayerBar}
             onCloseMobile={() => setQuranSidebarOpen(false)}
+            onOpenMobile={() => setQuranSidebarOpen(true)}
+            onToggleDesktop={toggleSidebar}
+            onCollapseDesktop={() => setSidebarOpen(false)}
             onSelectCollection={handleSelectCollection}
           />
 
@@ -200,12 +211,14 @@ export default function App() {
             style={
               showAudioPlayerBar
                 ? {
-                    paddingBottom: 'calc(var(--audio-bar-height, 6.5rem) + 2rem)',
-                    scrollPaddingBottom: 'calc(var(--audio-bar-height, 6.5rem) + 2rem)',
+                    paddingBottom: 'calc(var(--audio-bar-height, 6.5rem) + 1.25rem)',
+                    scrollPaddingBottom: 'calc(var(--audio-bar-height, 6.5rem) + 1.25rem)',
                   }
                 : undefined
             }
-            className="min-w-0 flex-1 px-3 py-5 sm:px-6 lg:px-8 pb-32"
+            className={`min-w-0 flex-1 px-3 sm:px-6 lg:px-8 ${
+              settings.headerCollapsed ? 'pt-14' : 'pt-5'
+            } ${showAudioPlayerBar ? '' : 'pb-12'}`}
           >
             <ContinueReadingBanner onContinue={handleJumpToAyah} />
             <QuranReader

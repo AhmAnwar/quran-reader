@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { BookMarked, FileText, Layers, Search, X } from 'lucide-react';
+import { BookMarked, FileText, Layers, PanelRightClose, PanelRightOpen, Search, X } from 'lucide-react';
 import { JUZ_META, SURAH_META, TOTAL_PAGES } from '../../data/surahMeta';
 import type { BrowseMode } from '../../types/quran';
 import { normalizeArabic } from '../../utils/arabicNormalize';
@@ -9,8 +9,13 @@ interface SidebarIndexProps {
   mode: BrowseMode;
   activeId: number;
   isOpenMobile: boolean;
+  isOpenDesktop?: boolean;
+  headerCollapsed?: boolean;
   hasBottomAudioBar?: boolean;
   onCloseMobile: () => void;
+  onOpenMobile?: () => void;
+  onToggleDesktop?: () => void;
+  onCollapseDesktop?: () => void;
   onSelectCollection: (mode: BrowseMode, id: number) => void;
 }
 
@@ -18,8 +23,13 @@ export function SidebarIndex({
   mode,
   activeId,
   isOpenMobile,
+  isOpenDesktop = true,
+  headerCollapsed = false,
   hasBottomAudioBar = true,
   onCloseMobile,
+  onOpenMobile,
+  onToggleDesktop,
+  onCollapseDesktop,
   onSelectCollection,
 }: SidebarIndexProps) {
   const [tab, setTab] = useState<BrowseMode>(mode);
@@ -80,6 +90,7 @@ export function SidebarIndex({
   const handleSelect = (nextMode: BrowseMode, id: number) => {
     onSelectCollection(nextMode, id);
     onCloseMobile();
+    onCollapseDesktop?.();
   };
 
   const content = (
@@ -89,14 +100,28 @@ export function SidebarIndex({
           <h2 className="text-sm font-bold">فهرس المصحف الشريف</h2>
           <p className="text-[11px] text-[var(--text-secondary)]">مصحف المدينة المنورة</p>
         </div>
-        <button
-          type="button"
-          onClick={onCloseMobile}
-          aria-label="إغلاق الفهرس"
-          className="rounded-lg p-1.5 text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] lg:hidden cursor-pointer"
-        >
-          <X className="h-4 w-4" />
-        </button>
+        <div className="flex items-center gap-1">
+          {onToggleDesktop && (
+            <button
+              type="button"
+              onClick={onToggleDesktop}
+              aria-label="طيّ فهرس المصحف"
+              title="طيّ فهرس المصحف لتوسيع مساحة القراءة"
+              className="hidden lg:inline-flex rounded-lg p-1.5 text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--accent-primary)] transition-colors cursor-pointer"
+            >
+              <PanelRightClose className="h-4 w-4" />
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={onCloseMobile}
+            aria-label="إغلاق الفهرس"
+            title="إغلاق الفهرس"
+            className="rounded-lg p-1.5 text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] lg:hidden cursor-pointer"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
       </div>
 
       <div className="grid grid-cols-3 gap-1 border-b border-[var(--border-subtle)] bg-[var(--bg-elevated)]/60 p-1.5">
@@ -308,18 +333,53 @@ export function SidebarIndex({
 
   return (
     <>
-      {/* Desktop persistent sidebar bounded above the sticky audio bar */}
+      {/* Desktop persistent collapsible sidebar bounded above the sticky audio bar */}
       <aside
+        aria-label="فهرس المصحف الشريف"
+        aria-hidden={!isOpenDesktop}
         style={{
           top: 'var(--header-height, 6.25rem)',
           height: hasBottomAudioBar
             ? 'calc(100vh - var(--header-height, 6.25rem) - var(--audio-bar-height, 0px))'
             : 'calc(100vh - var(--header-height, 6.25rem))',
         }}
-        className="hidden lg:block w-80 shrink-0 border-e border-[var(--border-subtle)] bg-[var(--bg-surface)] sticky"
+        className={`hidden lg:block shrink-0 bg-[var(--bg-surface)] sticky overflow-hidden transition-[width,opacity,border-color] duration-300 ease-in-out ${
+          isOpenDesktop
+            ? 'w-80 opacity-100 border-e border-[var(--border-subtle)]'
+            : 'w-0 opacity-0 border-e-0 pointer-events-none invisible'
+        }`}
       >
-        {content}
+        <div className="h-full w-80">{content}</div>
       </aside>
+
+      {/* Persistent floating toggle to reopen Sidebar on desktop when collapsed */}
+      {!isOpenDesktop && onToggleDesktop && (
+        <button
+          type="button"
+          onClick={onToggleDesktop}
+          aria-label="فتح فهرس المصحف"
+          title="فتح فهرس المصحف الشريف (السور / الأجزاء / الصفحات)"
+          style={{ top: headerCollapsed ? '0.75rem' : 'calc(var(--header-height, 6.25rem) + 0.75rem)' }}
+          className="hidden lg:inline-flex fixed start-3 z-30 items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)]/85 backdrop-blur-md px-3 py-1.5 text-xs font-bold text-[var(--text-primary)] shadow-md hover:bg-[var(--bg-surface)] hover:border-[var(--accent-primary)]/50 hover:text-[var(--accent-primary)] transition-all cursor-pointer"
+        >
+          <PanelRightOpen className="h-4 w-4 text-[var(--accent-primary)]" />
+          <span>الفهرس</span>
+        </button>
+      )}
+
+      {/* Floating button on mobile to open Index Drawer when top Header is collapsed */}
+      {headerCollapsed && !isOpenMobile && onOpenMobile && (
+        <button
+          type="button"
+          onClick={onOpenMobile}
+          aria-label="فتح فهرس المصحف"
+          title="فتح فهرس المصحف الشريف"
+          className="lg:hidden fixed top-3 start-3 z-40 inline-flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)]/85 backdrop-blur-md px-3 py-1.5 text-xs font-bold text-[var(--text-primary)] shadow-md hover:bg-[var(--bg-surface)] transition-all cursor-pointer"
+        >
+          <PanelRightOpen className="h-4 w-4 text-[var(--accent-primary)]" />
+          <span>الفهرس</span>
+        </button>
+      )}
 
       {/* Mobile slide-over drawer */}
       {isOpenMobile && (

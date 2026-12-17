@@ -82,6 +82,30 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     setSettings((prev) => ({ ...prev, showThematicDetails }));
   }, []);
 
+  const setSidebarOpen = useCallback((sidebarOpen: boolean) => {
+    setSettings((prev) => ({ ...prev, sidebarOpen }));
+  }, []);
+
+  const toggleSidebar = useCallback(() => {
+    setSettings((prev) => ({ ...prev, sidebarOpen: !prev.sidebarOpen }));
+  }, []);
+
+  const setHeaderCollapsed = useCallback((headerCollapsed: boolean) => {
+    setSettings((prev) => ({ ...prev, headerCollapsed }));
+  }, []);
+
+  const toggleHeaderCollapsed = useCallback(() => {
+    setSettings((prev) => ({ ...prev, headerCollapsed: !prev.headerCollapsed }));
+  }, []);
+
+  const setAudioBarCollapsed = useCallback((audioBarCollapsed: boolean) => {
+    setSettings((prev) => ({ ...prev, audioBarCollapsed }));
+  }, []);
+
+  const toggleAudioBarCollapsed = useCallback(() => {
+    setSettings((prev) => ({ ...prev, audioBarCollapsed: !prev.audioBarCollapsed }));
+  }, []);
+
   const replaceSettings = useCallback((next: UserSettings) => {
     setSettings(next);
   }, []);
@@ -103,6 +127,12 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
         setPrayerCalculationMethod,
         setAsrSchool,
         setShowThematicDetails,
+        setSidebarOpen,
+        toggleSidebar,
+        setHeaderCollapsed,
+        toggleHeaderCollapsed,
+        setAudioBarCollapsed,
+        toggleAudioBarCollapsed,
         replaceSettings,
       }}
     >

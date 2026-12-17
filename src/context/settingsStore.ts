@@ -16,6 +16,12 @@ export interface SettingsContextValue {
   setPrayerCalculationMethod: (methodId: number) => void;
   setAsrSchool: (school: 0 | 1) => void;
   setShowThematicDetails: (enabled: boolean) => void;
+  setSidebarOpen: (open: boolean) => void;
+  toggleSidebar: () => void;
+  setHeaderCollapsed: (collapsed: boolean) => void;
+  toggleHeaderCollapsed: () => void;
+  setAudioBarCollapsed: (collapsed: boolean) => void;
+  toggleAudioBarCollapsed: () => void;
   replaceSettings: (next: UserSettings) => void;
 }
 

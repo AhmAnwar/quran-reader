@@ -117,6 +117,15 @@ export function validateBackupPayload(raw: unknown): BackupValidationResult {
   ) {
     return { ok: false, error: 'خيار عرض التفصيل الموضوعي غير صالح.' };
   }
+  if (settings.sidebarOpen !== undefined && typeof settings.sidebarOpen !== 'boolean') {
+    return { ok: false, error: 'خيار حالة القائمة الجانبية غير صالح.' };
+  }
+  if (settings.headerCollapsed !== undefined && typeof settings.headerCollapsed !== 'boolean') {
+    return { ok: false, error: 'خيار حالة الشريط العلوي غير صالح.' };
+  }
+  if (settings.audioBarCollapsed !== undefined && typeof settings.audioBarCollapsed !== 'boolean') {
+    return { ok: false, error: 'خيار حالة المشغل الصوتي غير صالح.' };
+  }
 
   const sanitizedSettings: UserSettings = {
     theme: settings.theme,
@@ -144,6 +153,18 @@ export function validateBackupPayload(raw: unknown): BackupValidationResult {
       typeof settings.showThematicDetails === 'boolean'
         ? settings.showThematicDetails
         : DEFAULT_SETTINGS.showThematicDetails,
+    sidebarOpen:
+      typeof settings.sidebarOpen === 'boolean'
+        ? settings.sidebarOpen
+        : DEFAULT_SETTINGS.sidebarOpen,
+    headerCollapsed:
+      typeof settings.headerCollapsed === 'boolean'
+        ? settings.headerCollapsed
+        : DEFAULT_SETTINGS.headerCollapsed,
+    audioBarCollapsed:
+      typeof settings.audioBarCollapsed === 'boolean'
+        ? settings.audioBarCollapsed
+        : DEFAULT_SETTINGS.audioBarCollapsed,
   };
 
   // Validate bookmarks

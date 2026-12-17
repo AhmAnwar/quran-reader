@@ -75,14 +75,20 @@ try {
   assert.equal(okRes.backup.data.settings.prayerCalculationMethod, 5);
   assert.equal(okRes.backup.data.settings.asrSchool, 0);
   assert.equal(okRes.backup.data.settings.showThematicDetails, false);
+  assert.equal(okRes.backup.data.settings.sidebarOpen, true);
+  assert.equal(okRes.backup.data.settings.headerCollapsed, false);
+  assert.equal(okRes.backup.data.settings.audioBarCollapsed, false);
 
-  // 1b. New fields (backgroundPlayback, wakeLockMode, prayerCalculationMethod, asrSchool, showThematicDetails) are preserved when provided
+  // 1b. New fields (backgroundPlayback, wakeLockMode, prayerCalculationMethod, asrSchool, showThematicDetails, layout panels) are preserved when provided
   const withPlaybackOptions = structuredClone(validBackup);
   withPlaybackOptions.data.settings.backgroundPlayback = false;
   withPlaybackOptions.data.settings.wakeLockMode = 'during-audio';
   withPlaybackOptions.data.settings.prayerCalculationMethod = 4;
   withPlaybackOptions.data.settings.asrSchool = 1;
   withPlaybackOptions.data.settings.showThematicDetails = true;
+  withPlaybackOptions.data.settings.sidebarOpen = false;
+  withPlaybackOptions.data.settings.headerCollapsed = true;
+  withPlaybackOptions.data.settings.audioBarCollapsed = true;
   const playbackRes = validateBackupPayload(withPlaybackOptions);
   assert.equal(playbackRes.ok, true);
   assert.equal(playbackRes.backup.data.settings.backgroundPlayback, false);
@@ -90,6 +96,9 @@ try {
   assert.equal(playbackRes.backup.data.settings.prayerCalculationMethod, 4);
   assert.equal(playbackRes.backup.data.settings.asrSchool, 1);
   assert.equal(playbackRes.backup.data.settings.showThematicDetails, true);
+  assert.equal(playbackRes.backup.data.settings.sidebarOpen, false);
+  assert.equal(playbackRes.backup.data.settings.headerCollapsed, true);
+  assert.equal(playbackRes.backup.data.settings.audioBarCollapsed, true);
 
   // 1c. Invalid wakeLockMode / prayerCalculationMethod / asrSchool fail cleanly
   const badWakeLock = structuredClone(validBackup);
@@ -103,6 +112,10 @@ try {
   const badSchool = structuredClone(validBackup);
   badSchool.data.settings.asrSchool = 2;
   assert.equal(validateBackupPayload(badSchool).ok, false);
+
+  const badSidebar = structuredClone(validBackup);
+  badSidebar.data.settings.sidebarOpen = 'yes';
+  assert.equal(validateBackupPayload(badSidebar).ok, false);
 
   // 2. Fallback reciterId if saved reciter no longer exists (e.g. removed Warsh reciter)
   const unknownReciterBackup = structuredClone(validBackup);

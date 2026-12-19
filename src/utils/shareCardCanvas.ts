@@ -218,8 +218,8 @@ export async function renderShareCard(
   // Dynamic typography scaling for long texts while preserving high legibility
   const textLen = mainText.length;
   const mainFontSize = textLen > 950 ? 32 : textLen > 500 ? 36 : textLen > 240 ? 40 : 46;
-  const mainLineHeight = Math.round(mainFontSize * 1.92);
-  const mainFont = `400 ${mainFontSize}px "Amiri Quran", "Scheherazade New", serif`;
+  const mainLineHeight = Math.round(mainFontSize * 2.05);
+  const mainFont = `400 ${mainFontSize}px "Scheherazade New", "Amiri Quran", serif`;
 
   const titleFont = '700 28px "IBM Plex Sans Arabic", sans-serif';
   const badgeFont = '700 22px "IBM Plex Sans Arabic", sans-serif';

@@ -99,7 +99,7 @@ export function BookmarksDrawer({
                   </div>
                 </div>
 
-                <p className="font-quran text-lg leading-relaxed line-clamp-2 text-[var(--text-primary)]">
+                <p className="font-quran text-lg leading-[2.3] line-clamp-2 text-[var(--text-primary)]">
                   {item.textPreview}
                 </p>
 

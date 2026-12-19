@@ -170,7 +170,7 @@ export function SearchModal({ isOpen, onClose, onSelectAyah }: SearchModalProps)
                             </span>
                             <span>صفحة {toArabicDigits(entry.pageNumber)}</span>
                           </div>
-                          <p className="font-quran text-lg leading-relaxed text-[var(--text-primary)]">
+                          <p className="font-quran text-lg leading-[2.3] text-[var(--text-primary)]">
                             {entry.uthmaniText}
                           </p>
                         </button>

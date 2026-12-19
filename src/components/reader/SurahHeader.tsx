@@ -23,7 +23,7 @@ export function SurahHeader({ surahNumber }: SurahHeaderProps) {
         <span>{toArabicDigits(meta.numberOfAyahs)} آية</span>
       </div>
 
-      <h2 className="font-quran text-2xl sm:text-3xl font-bold text-[var(--text-primary)]">
+      <h2 className="font-quran text-2xl sm:text-3xl font-normal text-[var(--text-primary)]">
         {meta.name}
       </h2>
 

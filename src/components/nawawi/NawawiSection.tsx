@@ -153,7 +153,7 @@ export function NawawiSection({
                           </div>
                         </div>
 
-                        <p className="font-quran text-base sm:text-lg leading-relaxed line-clamp-2 text-[var(--text-primary)]">
+                        <p className="font-quran text-base sm:text-lg leading-[2.25] line-clamp-2 text-[var(--text-primary)]">
                           {hadith.arabicText}
                         </p>
 

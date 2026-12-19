@@ -1,5 +1,21 @@
 @import "tailwindcss";
 
+@font-face {
+  font-family: 'Scheherazade New';
+  src: url('./assets/fonts/ScheherazadeNew-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Amiri Quran';
+  src: url('./assets/fonts/AmiriQuran-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
@@ -44,9 +60,15 @@ body {
 }
 
 .font-quran {
-  font-family: 'Amiri Quran', 'Scheherazade New', 'Amiri', serif;
-  line-height: 2.35;
-  word-spacing: 0.08em;
+  font-family: 'Scheherazade New', 'Amiri Quran', serif;
+  font-weight: 400;
+  line-height: 2.45;
+  word-spacing: 0.1em;
+  letter-spacing: 0;
+  font-kerning: normal;
+  font-variant-ligatures: common-ligatures contextual;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
 }
 
 .font-ui {

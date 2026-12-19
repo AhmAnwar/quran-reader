@@ -64,7 +64,7 @@ export function AsbabModal({ ayah, onClose }: AsbabModalProps) {
         {/* Body */}
         <div className="flex-1 overflow-y-auto p-5 space-y-4">
           <div className="rounded-2xl border border-[var(--accent-gold)]/35 bg-[var(--bg-elevated)]/60 p-4">
-            <p className="font-quran text-xl sm:text-2xl leading-loose text-[var(--text-primary)]">
+            <p className="font-quran text-xl sm:text-2xl leading-[2.4] text-[var(--text-primary)]">
               {cleanText}
               <span className="ayah-marker">{toArabicDigits(ayah.numberInSurah)}</span>
             </p>

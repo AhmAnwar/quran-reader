@@ -101,7 +101,7 @@ export function TafsirDrawer({ ayah, onClose }: TafsirDrawerProps) {
           {!loading && !error && data && (
             <>
               <div className="rounded-2xl border border-[var(--accent-gold)]/35 bg-[var(--bg-elevated)]/60 p-4">
-                <p className="font-quran text-xl sm:text-2xl leading-loose text-[var(--text-primary)]">
+                <p className="font-quran text-xl sm:text-2xl leading-[2.4] text-[var(--text-primary)]">
                   {data.ayahText}
                   <span className="ayah-marker">{toArabicDigits(data.ayahNumber)}</span>
                 </p>

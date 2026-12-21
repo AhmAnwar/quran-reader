@@ -46,8 +46,11 @@ export function ThematicOverviewPanel({
               <h3 className="text-sm font-bold text-[var(--text-primary)]">
                 التفصيل الموضوعي لتسهيل الحفظ
               </h3>
-              <span className="rounded-md bg-[var(--bg-elevated)] px-2 py-0.5 text-[10px] font-semibold text-[var(--accent-primary)]">
-                البقرة وآل عمران والنساء والمائدة والأنعام والأعراف والأنفال والتوبة ويونس وهود ويوسف والرعد وإبراهيم والحجر والنحل
+              <span
+                title="البقرة وآل عمران والنساء والمائدة والأنعام والأعراف والأنفال والتوبة ويونس وهود ويوسف والرعد وإبراهيم والحجر والنحل"
+                className="inline-flex items-center rounded-md border border-[var(--border-subtle)]/80 bg-[var(--bg-elevated)] px-2 py-0.5 text-[11px] font-semibold text-[var(--accent-primary)]"
+              >
+                السور ٢–١٦ • ١٥ سورة
               </span>
             </div>
             <p className="text-xs text-[var(--text-secondary)]">
@@ -61,7 +64,7 @@ export function ThematicOverviewPanel({
           role="switch"
           aria-checked={enabled}
           onClick={() => onToggle(!enabled)}
-          className={`inline-flex shrink-0 items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-bold transition-colors cursor-pointer ${
+          className={`inline-flex min-h-[40px] shrink-0 items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-bold transition-colors cursor-pointer ${
             enabled
               ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-white'
               : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)] hover:border-[var(--accent-primary)]/40'
@@ -118,7 +121,7 @@ export function ThematicOverviewPanel({
               type="button"
               onClick={() => setLegendExpanded((prev) => !prev)}
               aria-expanded={legendExpanded}
-              className="inline-flex items-center gap-1 rounded-lg bg-[var(--bg-elevated)] px-2.5 py-1 text-xs font-semibold text-[var(--accent-primary)] hover:bg-[var(--bg-canvas)] cursor-pointer"
+              className="inline-flex min-h-[38px] items-center gap-1 rounded-lg bg-[var(--bg-elevated)] px-3 py-1.5 text-xs font-semibold text-[var(--accent-primary)] hover:bg-[var(--bg-canvas)] cursor-pointer"
             >
               <span>
                 {legendExpanded
@@ -134,7 +137,7 @@ export function ThematicOverviewPanel({
           </div>
 
           {legendExpanded && (
-            <div className="max-h-72 overflow-y-auto rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/70 p-2.5 space-y-2">
+            <div className="max-h-[45dvh] sm:max-h-80 overflow-y-auto rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/70 p-2.5 space-y-2">
               {surahThematic.sections.map((sec) => {
                 const token = THEMATIC_PALETTE[sec.colorKey];
                 const rangeText =

@@ -90,7 +90,7 @@ export function NawawiSection({
                 type="button"
                 onClick={() => setSearchQuery('')}
                 aria-label="مسح البحث"
-                className="absolute end-3 top-1/2 -translate-y-1/2 text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
+                className="inline-flex min-h-[36px] min-w-[36px] items-center justify-center absolute end-1.5 top-1/2 -translate-y-1/2 rounded-lg text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)] cursor-pointer"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -121,7 +121,7 @@ export function NawawiSection({
                   لا توجد نتائج مطابقة في نصوص الأحاديث أو معاني الكلمات.
                 </p>
               ) : (
-                <div className="max-h-96 overflow-y-auto space-y-2 pe-1">
+                <div className="max-h-[55dvh] sm:max-h-96 overflow-y-auto space-y-2 pe-1">
                   {searchResults.map(({ hadith, matchedIn }) => {
                     const matchingMeanings = hadith.wordMeanings.filter(
                       (wm) =>

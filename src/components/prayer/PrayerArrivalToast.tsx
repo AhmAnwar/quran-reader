@@ -34,7 +34,7 @@ export function PrayerArrivalToast({ onOpenPrayerSection }: PrayerArrivalToastPr
       aria-live="polite"
       style={{
         top: settings.headerCollapsed
-          ? '3.5rem'
+          ? 'calc(env(safe-area-inset-top, 0px) + 3.75rem)'
           : 'calc(var(--header-height, 6.25rem) + 0.75rem)',
       }}
       className="fixed inset-x-3 sm:inset-x-auto sm:end-5 sm:w-96 z-50 rounded-2xl border border-[var(--accent-gold)]/55 bg-[var(--bg-surface)]/95 p-3.5 shadow-xl backdrop-blur transition-[top] duration-200"
@@ -60,7 +60,7 @@ export function PrayerArrivalToast({ onOpenPrayerSection }: PrayerArrivalToastPr
                 dismissPrayerAlert();
                 onOpenPrayerSection();
               }}
-              className="rounded-lg bg-[var(--accent-primary)]/12 px-2.5 py-1 text-[11px] font-bold text-[var(--accent-primary)] hover:bg-[var(--accent-primary)] hover:text-white transition-colors cursor-pointer"
+              className="inline-flex min-h-[38px] items-center rounded-lg bg-[var(--accent-primary)]/12 px-3 py-1.5 text-xs font-bold text-[var(--accent-primary)] hover:bg-[var(--accent-primary)] hover:text-white transition-colors cursor-pointer"
             >
               عرض مواقيت اليوم
             </button>
@@ -71,7 +71,7 @@ export function PrayerArrivalToast({ onOpenPrayerSection }: PrayerArrivalToastPr
           type="button"
           onClick={dismissPrayerAlert}
           aria-label="إغلاق تنبيه وقت الصلاة"
-          className="rounded-lg p-1 text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)] cursor-pointer"
+          className="inline-flex min-h-[38px] min-w-[38px] items-center justify-center rounded-lg p-1.5 text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)] cursor-pointer"
         >
           <X className="h-4 w-4" />
         </button>

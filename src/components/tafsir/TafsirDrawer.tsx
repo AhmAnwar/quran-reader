@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { BookOpenText, Languages, X } from 'lucide-react';
 import { useSettings } from '../../hooks/useSettings';
 import { fetchAyahTafsir } from '../../services/quranApi';
@@ -19,6 +19,8 @@ export function TafsirDrawer({ ayah, onClose }: TafsirDrawerProps) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [reloadToken, setReloadToken] = useState(0);
+  const closeBtnRef = useRef<HTMLButtonElement | null>(null);
+  const prevFocusedRef = useRef<HTMLElement | null>(null);
 
   const retry = useCallback(() => setReloadToken((prev) => prev + 1), []);
 
@@ -49,11 +51,17 @@ export function TafsirDrawer({ ayah, onClose }: TafsirDrawerProps) {
 
   useEffect(() => {
     if (!ayah) return;
+    prevFocusedRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const focusTimer = window.setTimeout(() => closeBtnRef.current?.focus(), 40);
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    return () => {
+      window.clearTimeout(focusTimer);
+      window.removeEventListener('keydown', onKey);
+      prevFocusedRef.current?.focus();
+    };
   }, [ayah, onClose]);
 
   if (!ayah) return null;
@@ -67,7 +75,11 @@ export function TafsirDrawer({ ayah, onClose }: TafsirDrawerProps) {
       aria-labelledby="tafsir-drawer-title"
     >
       <aside
-        className="flex h-full w-full max-w-lg flex-col border-s border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-2xl"
+        style={{
+          paddingTop: 'env(safe-area-inset-top, 0px)',
+          paddingBottom: 'env(safe-area-inset-bottom, 0px)',
+        }}
+        className="flex h-dvh w-full max-w-lg flex-col border-s border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-5 py-3.5">
@@ -84,10 +96,11 @@ export function TafsirDrawer({ ayah, onClose }: TafsirDrawerProps) {
           </div>
 
           <button
+            ref={closeBtnRef}
             type="button"
             onClick={onClose}
             aria-label="إغلاق التفسير"
-            className="rounded-lg p-1.5 text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] cursor-pointer"
+            className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg p-1.5 text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] cursor-pointer"
           >
             <X className="h-4 w-4" />
           </button>
@@ -162,7 +175,7 @@ export function TafsirDrawer({ ayah, onClose }: TafsirDrawerProps) {
                   lang="en"
                   className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/50 p-4 text-left"
                 >
-                  <h3 className="text-xs font-bold text-[var(--accent-gold)] mb-2">
+                  <h3 className="text-xs font-bold text-[var(--accent-gold-text)] mb-2">
                     Sahih International (English)
                   </h3>
                   <p className="text-sm leading-relaxed text-[var(--text-primary)]">

@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { History, Info, X } from 'lucide-react';
 import { ASBAB_SOURCE_TITLE, getAsbabForAyah } from '../../services/asbabService';
 import { stripLeadingBismillah } from '../../services/quranApi';
@@ -11,13 +11,22 @@ interface AsbabModalProps {
 }
 
 export function AsbabModal({ ayah, onClose }: AsbabModalProps) {
+  const closeBtnRef = useRef<HTMLButtonElement | null>(null);
+  const prevFocusedRef = useRef<HTMLElement | null>(null);
+
   useEffect(() => {
     if (!ayah) return;
+    prevFocusedRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const focusTimer = window.setTimeout(() => closeBtnRef.current?.focus(), 40);
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    return () => {
+      window.clearTimeout(focusTimer);
+      window.removeEventListener('keydown', onKey);
+      prevFocusedRef.current?.focus();
+    };
   }, [ayah, onClose]);
 
   if (!ayah) return null;
@@ -34,7 +43,10 @@ export function AsbabModal({ ayah, onClose }: AsbabModalProps) {
       aria-labelledby="asbab-modal-title"
     >
       <div
-        className="flex max-h-[86vh] w-full max-w-2xl flex-col rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-2xl overflow-hidden"
+        style={{
+          paddingBottom: 'env(safe-area-inset-bottom, 0px)',
+        }}
+        className="flex max-h-[90dvh] sm:max-h-[86dvh] w-full max-w-2xl flex-col rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-2xl overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -52,10 +64,11 @@ export function AsbabModal({ ayah, onClose }: AsbabModalProps) {
           </div>
 
           <button
+            ref={closeBtnRef}
             type="button"
             onClick={onClose}
             aria-label="إغلاق نافذة سبب النزول"
-            className="rounded-lg p-1.5 text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] cursor-pointer"
+            className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg p-1.5 text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] cursor-pointer"
           >
             <X className="h-4 w-4" />
           </button>
@@ -95,7 +108,7 @@ export function AsbabModal({ ayah, onClose }: AsbabModalProps) {
                       className="space-y-2 border-b last:border-b-0 border-[var(--border-subtle)]/60 pb-3 last:pb-0"
                     >
                       {entry.occasions.length > 1 && (
-                        <span className="inline-block rounded-md bg-[var(--bg-elevated)] px-2 py-0.5 text-[11px] font-bold text-[var(--accent-gold)]">
+                        <span className="inline-block rounded-md bg-[var(--bg-elevated)] px-2 py-0.5 text-[11px] font-bold text-[var(--accent-gold-text)]">
                           الرواية {toArabicDigits(idx + 1)}
                         </span>
                       )}

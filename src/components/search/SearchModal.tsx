@@ -15,6 +15,7 @@ export function SearchModal({ isOpen, onClose, onSelectAyah }: SearchModalProps)
   const [query, setQuery] = useState('');
   const debouncedQuery = useDebounce(query, 220);
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const prevFocusedRef = useRef<HTMLElement | null>(null);
 
   const {
     indexReady,
@@ -28,6 +29,7 @@ export function SearchModal({ isOpen, onClose, onSelectAyah }: SearchModalProps)
 
   useEffect(() => {
     if (!isOpen) return;
+    prevFocusedRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const timer = window.setTimeout(() => inputRef.current?.focus(), 60);
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
@@ -36,6 +38,7 @@ export function SearchModal({ isOpen, onClose, onSelectAyah }: SearchModalProps)
     return () => {
       window.clearTimeout(timer);
       window.removeEventListener('keydown', onKey);
+      prevFocusedRef.current?.focus();
     };
   }, [isOpen, onClose]);
 
@@ -52,7 +55,10 @@ export function SearchModal({ isOpen, onClose, onSelectAyah }: SearchModalProps)
       aria-labelledby="search-modal-title"
     >
       <div
-        className="mt-4 flex max-h-[85vh] w-full max-w-2xl flex-col rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-2xl overflow-hidden"
+        style={{
+          paddingBottom: 'env(safe-area-inset-bottom, 0px)',
+        }}
+        className="mt-2 sm:mt-4 flex max-h-[90dvh] sm:max-h-[86dvh] w-full max-w-2xl flex-col rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-2xl overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-4 py-3">
@@ -66,7 +72,7 @@ export function SearchModal({ isOpen, onClose, onSelectAyah }: SearchModalProps)
             type="button"
             onClick={onClose}
             aria-label="إغلاق البحث"
-            className="rounded-lg p-1.5 text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] cursor-pointer"
+            className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg p-1.5 text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] cursor-pointer"
           >
             <X className="h-4 w-4" />
           </button>
@@ -88,7 +94,7 @@ export function SearchModal({ isOpen, onClose, onSelectAyah }: SearchModalProps)
                 type="button"
                 onClick={() => setQuery('')}
                 aria-label="مسح البحث"
-                className="absolute end-3 top-1/2 -translate-y-1/2 text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
+                className="inline-flex min-h-[36px] min-w-[36px] items-center justify-center absolute end-1.5 top-1/2 -translate-y-1/2 rounded-lg text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)] cursor-pointer"
               >
                 <X className="h-4 w-4" />
               </button>

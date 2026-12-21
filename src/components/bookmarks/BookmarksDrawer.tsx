@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { ArrowLeft, Bookmark, Trash2, X } from 'lucide-react';
 import { useBookmarks } from '../../hooks/useBookmarks';
 import { toArabicDigits } from '../../utils/arabicNumbers';
@@ -15,14 +15,22 @@ export function BookmarksDrawer({
   onSelectAyah,
 }: BookmarksDrawerProps) {
   const { bookmarks, removeBookmark } = useBookmarks();
+  const closeBtnRef = useRef<HTMLButtonElement | null>(null);
+  const prevFocusedRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     if (!isOpen) return;
+    prevFocusedRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const focusTimer = window.setTimeout(() => closeBtnRef.current?.focus(), 40);
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    return () => {
+      window.clearTimeout(focusTimer);
+      window.removeEventListener('keydown', onKey);
+      prevFocusedRef.current?.focus();
+    };
   }, [isOpen, onClose]);
 
   if (!isOpen) return null;
@@ -36,7 +44,11 @@ export function BookmarksDrawer({
       aria-labelledby="bookmarks-drawer-title"
     >
       <aside
-        className="flex h-full w-full max-w-md flex-col border-s border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-2xl"
+        style={{
+          paddingTop: 'env(safe-area-inset-top, 0px)',
+          paddingBottom: 'env(safe-area-inset-bottom, 0px)',
+        }}
+        className="flex h-dvh w-full max-w-md flex-col border-s border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-5 py-3.5">
@@ -53,10 +65,11 @@ export function BookmarksDrawer({
           </div>
 
           <button
+            ref={closeBtnRef}
             type="button"
             onClick={onClose}
             aria-label="إغلاق المفضلة"
-            className="rounded-lg p-1.5 text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] cursor-pointer"
+            className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg p-1.5 text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] cursor-pointer"
           >
             <X className="h-4 w-4" />
           </button>
@@ -92,7 +105,7 @@ export function BookmarksDrawer({
                       type="button"
                       onClick={() => removeBookmark(item.key)}
                       aria-label={`إزالة ${item.surahName} آية ${item.ayahNumber} من المفضلة`}
-                      className="rounded-lg p-1.5 text-[var(--text-secondary)] hover:bg-rose-500/10 hover:text-rose-600 dark:hover:text-rose-400 transition-colors cursor-pointer"
+                      className="inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-lg p-1.5 text-[var(--text-secondary)] hover:bg-rose-500/10 hover:text-rose-600 dark:hover:text-rose-400 transition-colors cursor-pointer"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
@@ -109,7 +122,7 @@ export function BookmarksDrawer({
                     onSelectAyah(item.surahNumber, item.ayahNumber);
                     onClose();
                   }}
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--accent-primary)] hover:underline cursor-pointer"
+                  className="inline-flex min-h-[36px] items-center gap-1.5 text-xs font-semibold text-[var(--accent-primary)] hover:underline cursor-pointer"
                 >
                   <span>الانتقال إلى الآية</span>
                   <ArrowLeft className="h-3.5 w-3.5" />

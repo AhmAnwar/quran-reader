@@ -101,6 +101,7 @@ export function Header({
       >
         <header
           ref={headerRef}
+          style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}
           className="border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 backdrop-blur"
         >
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-3 py-2.5 sm:px-5">
@@ -110,7 +111,7 @@ export function Header({
               type="button"
               onClick={onOpenSidebar}
               aria-label="فتح الفهرس"
-              className="inline-flex lg:hidden h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] hover:bg-[var(--bg-canvas)] transition-colors cursor-pointer"
+              className="inline-flex lg:hidden h-10 w-10 items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] hover:bg-[var(--bg-canvas)] transition-colors cursor-pointer"
             >
               <Menu className="h-5 w-5" />
             </button>
@@ -200,7 +201,7 @@ export function Header({
               <button
                 type="button"
                 onClick={onOpenQuickJump}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 sm:px-2.5 py-2 text-xs sm:text-sm font-medium hover:border-[var(--accent-primary)]/40 transition-colors cursor-pointer"
+                className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 sm:px-2.5 py-2 text-xs sm:text-sm font-medium hover:border-[var(--accent-primary)]/40 transition-colors cursor-pointer"
                 title="الانتقال السريع إلى سورة أو آية أو صفحة"
               >
                 <Compass className="h-4 w-4 text-[var(--accent-primary)]" />
@@ -210,7 +211,7 @@ export function Header({
               <button
                 type="button"
                 onClick={onOpenSearch}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 sm:px-2.5 py-2 text-xs sm:text-sm font-medium hover:border-[var(--accent-primary)]/40 transition-colors cursor-pointer"
+                className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 sm:px-2.5 py-2 text-xs sm:text-sm font-medium hover:border-[var(--accent-primary)]/40 transition-colors cursor-pointer"
                 title="البحث في آيات القرآن الكريم"
               >
                 <Search className="h-4 w-4 text-[var(--accent-primary)]" />
@@ -220,7 +221,7 @@ export function Header({
               <button
                 type="button"
                 onClick={onOpenBookmarks}
-                className="relative inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 sm:px-2.5 py-2 text-xs sm:text-sm font-medium hover:border-[var(--accent-primary)]/40 transition-colors cursor-pointer"
+                className="relative inline-flex min-h-[40px] min-w-[40px] items-center justify-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 sm:px-2.5 py-2 text-xs sm:text-sm font-medium hover:border-[var(--accent-primary)]/40 transition-colors cursor-pointer"
                 title="الآيات المفضلة"
               >
                 <Bookmark className="h-4 w-4 text-[var(--accent-gold)]" />
@@ -239,7 +240,7 @@ export function Header({
             onClick={onOpenBackup}
             aria-label="النسخة الاحتياطية للبيانات"
             title="تصدير واستيراد النسخة الاحتياطية (JSON)"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 sm:px-2.5 py-2 text-xs sm:text-sm font-medium hover:border-[var(--accent-primary)]/40 transition-colors cursor-pointer"
+            className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 sm:px-2.5 py-2 text-xs sm:text-sm font-medium hover:border-[var(--accent-primary)]/40 transition-colors cursor-pointer"
           >
             <Database className="h-4 w-4 text-[var(--accent-primary)]" />
             <span className="hidden xl:inline">نسخة احتياطية</span>
@@ -278,7 +279,7 @@ export function Header({
             type="button"
             onClick={toggleTheme}
             aria-label={settings.theme === 'light' ? 'تفعيل الوضع الليلي' : 'تفعيل الوضع النهاري'}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-2 text-xs sm:text-sm font-medium hover:border-[var(--accent-primary)]/40 transition-colors cursor-pointer"
+            className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-2 text-xs sm:text-sm font-medium hover:border-[var(--accent-primary)]/40 transition-colors cursor-pointer"
           >
             {settings.theme === 'light' ? (
               <>
@@ -298,7 +299,7 @@ export function Header({
             onClick={toggleHeaderCollapsed}
             aria-label="طيّ الشريط العلوي"
             title="طيّ الشريط العلوي لتوسيع مساحة القراءة"
-            className="inline-flex items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-2 text-[var(--text-secondary)] hover:border-[var(--accent-primary)]/40 hover:text-[var(--accent-primary)] transition-colors cursor-pointer"
+            className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-2 text-[var(--text-secondary)] hover:border-[var(--accent-primary)]/40 hover:text-[var(--accent-primary)] transition-colors cursor-pointer"
           >
             <PanelTopClose className="h-4 w-4" />
           </button>
@@ -372,7 +373,10 @@ export function Header({
           onClick={toggleHeaderCollapsed}
           aria-label="إظهار الشريط العلوي"
           title="إظهار الشريط العلوي"
-          className="fixed top-3 end-3 z-40 inline-flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)]/80 backdrop-blur-md px-3 py-1.5 text-xs font-semibold text-[var(--text-primary)] shadow-md hover:bg-[var(--bg-surface)] hover:border-[var(--accent-primary)]/50 hover:text-[var(--accent-primary)] transition-all cursor-pointer"
+          style={{
+            top: 'calc(env(safe-area-inset-top, 0px) + 0.75rem)',
+          }}
+          className="fixed end-3 z-40 inline-flex min-h-[40px] min-w-[40px] items-center justify-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)]/85 backdrop-blur-md px-3 py-1.5 text-xs font-semibold text-[var(--text-primary)] shadow-md hover:bg-[var(--bg-surface)] hover:border-[var(--accent-primary)]/50 hover:text-[var(--accent-primary)] transition-all cursor-pointer"
         >
           <PanelTopOpen className="h-4 w-4 text-[var(--accent-primary)]" />
           <span className="hidden sm:inline">إظهار الشريط العلوي</span>

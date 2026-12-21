@@ -47,7 +47,7 @@ export function ThematicOverviewPanel({
                 التفصيل الموضوعي لتسهيل الحفظ
               </h3>
               <span className="rounded-md bg-[var(--bg-elevated)] px-2 py-0.5 text-[10px] font-semibold text-[var(--accent-primary)]">
-                البقرة وآل عمران والنساء والمائدة والأنعام والأعراف والأنفال والتوبة ويونس وهود ويوسف والرعد وإبراهيم والحجر
+                البقرة وآل عمران والنساء والمائدة والأنعام والأعراف والأنفال والتوبة ويونس وهود ويوسف والرعد وإبراهيم والحجر والنحل
               </span>
             </div>
             <p className="text-xs text-[var(--text-secondary)]">
@@ -83,7 +83,7 @@ export function ThematicOverviewPanel({
             <strong>سورة التوبة</strong> (١–١٢٩) أو <strong>سورة يونس</strong> (١–١٠٩) أو{' '}
             <strong>سورة هود</strong> (١–١٢٣) أو <strong>سورة يوسف</strong> (١–١١١) أو{' '}
             <strong>سورة الرعد</strong> (١–٤٣) أو <strong>سورة إبراهيم</strong> (١–٥٢) أو{' '}
-            <strong>سورة الحجر</strong> (١–٩٩) لمعاينة التفصيل الموضوعي الكامل.
+            <strong>سورة الحجر</strong> (١–٩٩) أو <strong>سورة النحل</strong> (١–١٢٨) لمعاينة التفصيل الموضوعي الكامل.
           </span>
         </div>
       )}

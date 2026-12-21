@@ -72,7 +72,7 @@ export function ShareAppButton() {
         onClick={() => void handleShareApp()}
         aria-label="مشاركة التطبيق"
         title="مشاركة رابط ووصف التطبيق"
-        className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 sm:px-2.5 py-2 text-xs sm:text-sm font-medium hover:border-[var(--accent-primary)]/40 transition-colors cursor-pointer"
+        className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 sm:px-2.5 py-2 text-xs sm:text-sm font-medium hover:border-[var(--accent-primary)]/40 transition-colors cursor-pointer"
       >
         {notice ? (
           <Check className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
@@ -86,7 +86,10 @@ export function ShareAppButton() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed top-[10.5rem] md:top-[6.25rem] end-4 z-50 flex items-center gap-2 rounded-xl border border-emerald-500/40 bg-[var(--bg-surface)] px-3.5 py-2 text-xs font-semibold text-[var(--text-primary)] shadow-lg"
+          style={{
+            top: 'calc(var(--header-height, 6.25rem) + env(safe-area-inset-top, 0px) + 0.75rem)',
+          }}
+          className="fixed inset-x-3 sm:inset-x-auto sm:end-4 z-50 flex items-center gap-2 rounded-xl border border-emerald-500/40 bg-[var(--bg-surface)] px-3.5 py-2.5 text-xs font-semibold text-[var(--text-primary)] shadow-lg"
         >
           <Check className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
           <span>{notice}</span>

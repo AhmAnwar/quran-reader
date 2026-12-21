@@ -190,7 +190,7 @@ export default function App() {
       {activeSection === 'quran' && (
         <div
           className={`mx-auto flex w-full flex-1 transition-[max-width] duration-300 ${
-            settings.sidebarOpen ? 'max-w-7xl' : 'max-w-full'
+            settings.sidebarOpen ? 'max-w-7xl' : 'max-w-6xl'
           }`}
         >
           <SidebarIndex
@@ -211,15 +211,26 @@ export default function App() {
             style={
               showAudioPlayerBar
                 ? {
-                    paddingBottom: 'calc(var(--audio-bar-height, 6.5rem) + 1.25rem)',
-                    scrollPaddingBottom: 'calc(var(--audio-bar-height, 6.5rem) + 1.25rem)',
+                    paddingTop: settings.headerCollapsed
+                      ? 'calc(env(safe-area-inset-top, 0px) + 3.75rem)'
+                      : undefined,
+                    paddingBottom:
+                      'calc(var(--audio-bar-height, 6.5rem) + env(safe-area-inset-bottom, 0px) + 1.5rem)',
+                    scrollPaddingBottom:
+                      'calc(var(--audio-bar-height, 6.5rem) + env(safe-area-inset-bottom, 0px) + 1.5rem)',
                   }
-                : undefined
+                : {
+                    paddingTop: settings.headerCollapsed
+                      ? 'calc(env(safe-area-inset-top, 0px) + 3.75rem)'
+                      : undefined,
+                    paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 3rem)',
+                  }
             }
             className={`min-w-0 flex-1 px-3 sm:px-6 ${
-              settings.sidebarOpen ? 'lg:px-8' : 'lg:ps-28 lg:pe-8'
-            } ${settings.headerCollapsed ? 'pt-14' : 'pt-5'} ${showAudioPlayerBar ? '' : 'pb-12'}`}
+              settings.sidebarOpen ? 'lg:px-8' : 'lg:px-10 xl:px-8'
+            } ${settings.headerCollapsed ? '' : 'pt-5'}`}
           >
+            <div className="mx-auto w-full max-w-4xl">
             <ContinueReadingBanner onContinue={handleJumpToAyah} />
             <QuranReader
               mode={mode}
@@ -238,6 +249,7 @@ export default function App() {
               onOpenAsbab={setAsbabAyah}
               onShareAyah={handleShareAyah}
             />
+            </div>
           </main>
         </div>
       )}

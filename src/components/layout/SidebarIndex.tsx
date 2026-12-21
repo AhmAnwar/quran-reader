@@ -46,14 +46,24 @@ export function SidebarIndex({
     }
   }, [tab, activeId, mode, isOpenMobile]);
 
+  useEffect(() => {
+    if (!isOpenMobile) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onCloseMobile();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [isOpenMobile, onCloseMobile]);
+
   const scrollClearanceStyle = hasBottomAudioBar
     ? {
-        paddingBottom: 'calc(var(--audio-bar-height, 6.5rem) + 1.75rem)',
-        scrollPaddingBottom: 'calc(var(--audio-bar-height, 6.5rem) + 1.75rem)',
+        paddingBottom: 'calc(var(--audio-bar-height, 6.5rem) + env(safe-area-inset-bottom, 0px) + 1.75rem)',
+        scrollPaddingBottom:
+          'calc(var(--audio-bar-height, 6.5rem) + env(safe-area-inset-bottom, 0px) + 1.75rem)',
       }
     : {
-        paddingBottom: '1.25rem',
-        scrollPaddingBottom: '1.25rem',
+        paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 1.25rem)',
+        scrollPaddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 1.25rem)',
       };
 
   const filteredSurahs = useMemo(() => {
@@ -107,7 +117,7 @@ export function SidebarIndex({
               onClick={onToggleDesktop}
               aria-label="طيّ فهرس المصحف"
               title="طيّ فهرس المصحف لتوسيع مساحة القراءة"
-              className="hidden lg:inline-flex rounded-lg p-1.5 text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--accent-primary)] transition-colors cursor-pointer"
+              className="hidden lg:inline-flex min-h-[38px] min-w-[38px] items-center justify-center rounded-lg p-1.5 text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--accent-primary)] transition-colors cursor-pointer"
             >
               <PanelRightClose className="h-4 w-4" />
             </button>
@@ -117,7 +127,7 @@ export function SidebarIndex({
             onClick={onCloseMobile}
             aria-label="إغلاق الفهرس"
             title="إغلاق الفهرس"
-            className="rounded-lg p-1.5 text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] lg:hidden cursor-pointer"
+            className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg p-1.5 text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] lg:hidden cursor-pointer"
           >
             <X className="h-4 w-4" />
           </button>
@@ -314,7 +324,7 @@ export function SidebarIndex({
                     type="button"
                     data-active-item={isActive ? 'true' : undefined}
                     onClick={() => handleSelect('page', page)}
-                    className={`rounded-lg py-2 text-xs font-semibold transition-colors cursor-pointer ${
+                    className={`min-h-[42px] rounded-lg py-2.5 text-xs font-semibold transition-colors cursor-pointer ${
                       isActive
                         ? 'bg-[var(--accent-primary)] text-white shadow-sm'
                         : 'border border-[var(--border-subtle)] bg-[var(--bg-canvas)] hover:bg-[var(--bg-elevated)]'
@@ -359,8 +369,12 @@ export function SidebarIndex({
           onClick={onToggleDesktop}
           aria-label="فتح فهرس المصحف"
           title="فتح فهرس المصحف الشريف (السور / الأجزاء / الصفحات)"
-          style={{ top: headerCollapsed ? '0.75rem' : 'calc(var(--header-height, 6.25rem) + 0.75rem)' }}
-          className="hidden lg:inline-flex fixed start-3 z-30 items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)]/85 backdrop-blur-md px-3 py-1.5 text-xs font-bold text-[var(--text-primary)] shadow-md hover:bg-[var(--bg-surface)] hover:border-[var(--accent-primary)]/50 hover:text-[var(--accent-primary)] transition-all cursor-pointer"
+          style={{
+            top: headerCollapsed
+              ? 'calc(env(safe-area-inset-top, 0px) + 0.75rem)'
+              : 'calc(var(--header-height, 6.25rem) + env(safe-area-inset-top, 0px) + 0.75rem)',
+          }}
+          className="hidden lg:inline-flex fixed start-3 z-30 min-h-[40px] items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)]/85 backdrop-blur-md px-3.5 py-1.5 text-xs font-bold text-[var(--text-primary)] shadow-md hover:bg-[var(--bg-surface)] hover:border-[var(--accent-primary)]/50 hover:text-[var(--accent-primary)] transition-all cursor-pointer"
         >
           <PanelRightOpen className="h-4 w-4 text-[var(--accent-primary)]" />
           <span>الفهرس</span>
@@ -374,7 +388,10 @@ export function SidebarIndex({
           onClick={onOpenMobile}
           aria-label="فتح فهرس المصحف"
           title="فتح فهرس المصحف الشريف"
-          className="lg:hidden fixed top-3 start-3 z-40 inline-flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)]/85 backdrop-blur-md px-3 py-1.5 text-xs font-bold text-[var(--text-primary)] shadow-md hover:bg-[var(--bg-surface)] transition-all cursor-pointer"
+          style={{
+            top: 'calc(env(safe-area-inset-top, 0px) + 0.75rem)',
+          }}
+          className="lg:hidden fixed start-3 z-40 inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)]/85 backdrop-blur-md px-3.5 py-1.5 text-xs font-bold text-[var(--text-primary)] shadow-md hover:bg-[var(--bg-surface)] transition-all cursor-pointer"
         >
           <PanelRightOpen className="h-4 w-4 text-[var(--accent-primary)]" />
           <span>الفهرس</span>
@@ -383,13 +400,23 @@ export function SidebarIndex({
 
       {/* Mobile slide-over drawer */}
       {isOpenMobile && (
-        <div className="fixed inset-0 z-50 lg:hidden">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="فهرس المصحف الشريف"
+          className="fixed inset-0 z-50 lg:hidden"
+        >
           <div
             className="fixed inset-0 bg-black/50 backdrop-blur-xs"
             onClick={onCloseMobile}
             aria-hidden="true"
           />
-          <aside className="fixed inset-y-0 start-0 w-80 max-w-[85vw] border-e border-[var(--border-subtle)] shadow-2xl">
+          <aside
+            style={{
+              paddingTop: 'env(safe-area-inset-top, 0px)',
+            }}
+            className="fixed inset-y-0 start-0 h-dvh w-80 max-w-[88vw] border-e border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-2xl"
+          >
             {content}
           </aside>
         </div>

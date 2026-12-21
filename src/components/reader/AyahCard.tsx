@@ -133,18 +133,18 @@ export function AyahCard({
                 className="h-2 w-2 rounded-full shrink-0"
                 style={{ backgroundColor: thematicToken.swatchHex }}
               />
-              <span className="max-w-[180px] truncate">{thematicSection.themeTitle}</span>
+              <span className="max-w-[170px] sm:max-w-[260px] truncate">{thematicSection.themeTitle}</span>
             </span>
           )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-1">
+        <div className="flex flex-wrap items-center gap-1.5">
           <button
             type="button"
             onClick={() => onPlayToggle(ayah)}
             aria-label={isPlaying ? 'إيقاف التلاوة مؤقتًا' : 'تشغيل تلاوة الآية'}
             title={isPlaying ? 'إيقاف مؤقت' : 'استماع للآية'}
-            className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+            className={`inline-flex min-h-[36px] items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
               isPlaying
                 ? 'bg-[var(--accent-primary)] text-white'
                 : 'bg-[var(--bg-elevated)] text-[var(--text-primary)] hover:bg-[var(--accent-primary)] hover:text-white'
@@ -159,7 +159,7 @@ export function AyahCard({
             onClick={() => onOpenTafsir(ayah)}
             aria-label="عرض التفسير"
             title="التفسير والترجمة"
-            className="inline-flex items-center gap-1 rounded-lg bg-[var(--bg-elevated)] px-2.5 py-1.5 text-xs font-medium hover:text-[var(--accent-primary)] transition-colors cursor-pointer"
+            className="inline-flex min-h-[36px] items-center gap-1 rounded-lg bg-[var(--bg-elevated)] px-2.5 py-1.5 text-xs font-medium hover:text-[var(--accent-primary)] transition-colors cursor-pointer"
           >
             <BookOpenText className="h-3.5 w-3.5" />
             <span className="hidden sm:inline">تفسير</span>
@@ -171,7 +171,7 @@ export function AyahCard({
               onClick={() => onOpenAsbab(ayah)}
               aria-label="عرض سبب النزول"
               title="سبب النزول الموثق"
-              className="inline-flex items-center gap-1 rounded-lg border border-[var(--accent-gold)]/35 bg-[var(--accent-gold)]/12 px-2.5 py-1.5 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--accent-gold)]/22 transition-colors cursor-pointer"
+              className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-[var(--accent-gold)]/35 bg-[var(--accent-gold)]/12 px-2.5 py-1.5 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--accent-gold)]/22 transition-colors cursor-pointer"
             >
               <History className="h-3.5 w-3.5 text-[var(--accent-gold)]" />
               <span>سبب النزول</span>
@@ -185,7 +185,7 @@ export function AyahCard({
               aria-expanded={showWords}
               aria-label="معاني كلمات الآية"
               title="عرض معاني كلمات الآية"
-              className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+              className={`inline-flex min-h-[36px] items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
                 showWords
                   ? 'bg-[var(--accent-primary)]/15 text-[var(--accent-primary)] font-semibold'
                   : 'bg-[var(--bg-elevated)] hover:text-[var(--accent-primary)]'
@@ -201,7 +201,7 @@ export function AyahCard({
             onClick={() => toggleBookmark(ayah)}
             aria-label={bookmarked ? 'إزالة من المفضلة' : 'حفظ في المفضلة'}
             title={bookmarked ? 'إزالة من المفضلة' : 'حفظ في المفضلة'}
-            className={`rounded-lg p-1.5 transition-colors cursor-pointer ${
+            className={`inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-lg p-1.5 transition-colors cursor-pointer ${
               bookmarked
                 ? 'bg-[var(--accent-gold)]/20 text-[var(--accent-gold)]'
                 : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--accent-gold)]'
@@ -215,7 +215,7 @@ export function AyahCard({
             onClick={() => onSetProgress(ayah)}
             aria-label="حفظ كموضع توقف"
             title={isSavedStop ? 'موضع التوقف الحالي' : 'حفظ كموضع توقف للقراءة'}
-            className={`rounded-lg p-1.5 transition-colors cursor-pointer ${
+            className={`inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-lg p-1.5 transition-colors cursor-pointer ${
               isSavedStop
                 ? 'bg-[var(--accent-primary)]/15 text-[var(--accent-primary)]'
                 : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--accent-primary)]'
@@ -229,7 +229,7 @@ export function AyahCard({
             onClick={handleCopy}
             aria-label="نسخ الآية"
             title="نسخ نص الآية"
-            className="rounded-lg bg-[var(--bg-elevated)] p-1.5 text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+            className="inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-lg bg-[var(--bg-elevated)] p-1.5 text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
           >
             {copied ? (
               <Check className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
@@ -243,7 +243,7 @@ export function AyahCard({
             onClick={() => onShare(ayah)}
             aria-label="مشاركة الآية"
             title="مشاركة الآية (نص أو بطاقة)"
-            className="rounded-lg bg-[var(--bg-elevated)] p-1.5 text-[var(--text-secondary)] hover:text-[var(--accent-primary)] transition-colors cursor-pointer"
+            className="inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-lg bg-[var(--bg-elevated)] p-1.5 text-[var(--text-secondary)] hover:text-[var(--accent-primary)] transition-colors cursor-pointer"
           >
             <Share2 className="h-4 w-4" />
           </button>

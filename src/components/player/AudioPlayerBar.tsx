@@ -129,7 +129,10 @@ export function AudioPlayerBar({
           ref={miniPillRef}
           role="region"
           aria-label="المشغل الصوتي المصغر للقرآن الكريم"
-          className="fixed bottom-3 end-3 z-40 flex max-w-[calc(100vw-1.5rem)] items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)]/92 px-2.5 py-1.5 shadow-lg backdrop-blur-md"
+          style={{
+            bottom: 'calc(env(safe-area-inset-bottom, 0px) + 0.75rem)',
+          }}
+          className="fixed end-3 z-40 flex max-w-[calc(100vw-1.5rem)] items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)]/92 px-2.5 py-1.5 shadow-lg backdrop-blur-md"
         >
           <button
             type="button"
@@ -137,7 +140,7 @@ export function AudioPlayerBar({
             disabled={!currentAyah && !fallbackFirstAyah}
             aria-label={isPlaying ? 'إيقاف مؤقت' : 'تشغيل التلاوة'}
             title={isPlaying ? 'إيقاف مؤقت' : 'تشغيل التلاوة'}
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--accent-primary)] text-white shadow-xs hover:bg-[var(--accent-primary-hover)] disabled:opacity-40 transition-colors cursor-pointer"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--accent-primary)] text-white shadow-xs hover:bg-[var(--accent-primary-hover)] disabled:opacity-40 transition-colors cursor-pointer"
           >
             {isBuffering ? (
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -181,9 +184,9 @@ export function AudioPlayerBar({
             onClick={toggleAudioBarCollapsed}
             aria-label="توسيع المشغل الصوتي"
             title="توسيع المشغل الصوتي"
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:border-[var(--accent-primary)]/45 hover:text-[var(--accent-primary)] transition-colors cursor-pointer"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:border-[var(--accent-primary)]/45 hover:text-[var(--accent-primary)] transition-colors cursor-pointer"
           >
-            <Maximize2 className="h-3.5 w-3.5" />
+            <Maximize2 className="h-4 w-4" />
           </button>
         </div>
       ) : (
@@ -191,6 +194,7 @@ export function AudioPlayerBar({
           ref={barRef}
           role="region"
           aria-label="المشغل الصوتي للقرآن الكريم"
+          style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
           className="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 backdrop-blur-md shadow-[0_-8px_24px_-12px_rgba(0,0,0,0.18)]"
         >
         {/* Concise Background/WakeLock/Retry Status Banner */}
@@ -234,7 +238,7 @@ export function AudioPlayerBar({
           </div>
         )}
 
-        {/* Interactive Seekbar */}
+        {/* Interactive Seekbar with generous touch hit area */}
         <div className="relative h-1.5 w-full bg-[var(--bg-elevated)]">
           <div
             className="h-full bg-[var(--accent-primary)] transition-[width] duration-100"
@@ -249,7 +253,7 @@ export function AudioPlayerBar({
             disabled={!currentAyah || duration <= 0}
             onChange={(e) => seekTo(Number(e.target.value))}
             aria-label="شريط التقدم الصوتي"
-            className="absolute inset-0 h-full w-full cursor-pointer opacity-0 disabled:cursor-default"
+            className="absolute inset-x-0 -top-2.5 h-6 w-full cursor-pointer opacity-0 disabled:cursor-default"
           />
         </div>
 
@@ -294,7 +298,7 @@ export function AudioPlayerBar({
               disabled={!currentAyah}
               aria-label="الآية السابقة"
               title="الآية السابقة"
-              className="rounded-xl p-2 text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)] disabled:opacity-40 transition-colors cursor-pointer disabled:cursor-not-allowed"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-xl text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)] disabled:opacity-40 transition-colors cursor-pointer disabled:cursor-not-allowed"
             >
               <SkipForward className="h-4 w-4" />
             </button>
@@ -304,7 +308,7 @@ export function AudioPlayerBar({
               onClick={handlePrimaryPlay}
               disabled={!currentAyah && !fallbackFirstAyah}
               aria-label={isPlaying ? 'إيقاف مؤقت' : 'تشغيل التلاوة'}
-              className="flex h-10 w-10 items-center justify-center rounded-full bg-[var(--accent-primary)] text-white shadow-sm hover:bg-[var(--accent-primary-hover)] disabled:opacity-40 transition-colors cursor-pointer"
+              className="flex h-11 w-11 items-center justify-center rounded-full bg-[var(--accent-primary)] text-white shadow-sm hover:bg-[var(--accent-primary-hover)] disabled:opacity-40 transition-colors cursor-pointer"
             >
               {isBuffering ? (
                 <Loader2 className="h-5 w-5 animate-spin" />
@@ -321,19 +325,19 @@ export function AudioPlayerBar({
               disabled={!currentAyah}
               aria-label="الآية التالية"
               title="الآية التالية"
-              className="rounded-xl p-2 text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)] disabled:opacity-40 transition-colors cursor-pointer disabled:cursor-not-allowed"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-xl text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)] disabled:opacity-40 transition-colors cursor-pointer disabled:cursor-not-allowed"
             >
               <SkipBack className="h-4 w-4" />
             </button>
           </div>
 
           {/* Reciter Picker Button, Speed, Repeat, Background/WakeLock Settings & Close */}
-          <div className="flex w-full sm:w-auto items-center gap-1.5 sm:gap-2 flex-wrap justify-between sm:justify-end">
+          <div className="flex w-full sm:w-auto items-center gap-1.5 sm:gap-2 flex-nowrap sm:flex-wrap justify-between sm:justify-end">
             <button
               type="button"
               onClick={() => setReciterModalOpen(true)}
               aria-label={`اختيار القارئ: ${activeReciter.name} (${activeReciter.style})`}
-              className="inline-flex items-center gap-2 max-w-[175px] sm:max-w-60 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1.5 text-start hover:border-[var(--accent-primary)]/45 transition-colors cursor-pointer"
+              className="inline-flex min-h-[40px] flex-1 sm:flex-initial items-center gap-2 min-w-0 max-w-none sm:max-w-60 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1.5 text-start hover:border-[var(--accent-primary)]/45 transition-colors cursor-pointer"
             >
               <div className="min-w-0 flex-1">
                 <p className="text-xs font-bold text-[var(--text-primary)] truncate">
@@ -350,7 +354,7 @@ export function AudioPlayerBar({
               aria-label="سرعة التشغيل"
               value={settings.playbackSpeed}
               onChange={(e) => setPlaybackSpeed(Number(e.target.value) as PlaybackSpeed)}
-              className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 py-1.5 text-xs font-semibold tabular-nums focus:border-[var(--accent-primary)] focus:outline-none cursor-pointer"
+              className="min-h-[40px] shrink-0 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 py-1.5 text-xs font-semibold tabular-nums focus:border-[var(--accent-primary)] focus:outline-none cursor-pointer"
             >
               {SPEED_OPTIONS.map((speed) => (
                 <option key={speed} value={speed}>
@@ -364,13 +368,13 @@ export function AudioPlayerBar({
               onClick={() => setRepeatModalOpen(true)}
               aria-label="إعدادات التكرار للحفظ"
               title="وضع التكرار للحفظ"
-              className={`inline-flex items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+              className={`inline-flex min-h-[40px] min-w-[40px] shrink-0 items-center justify-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
                 repeatSettings.mode !== 'none'
                   ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)]/12 text-[var(--accent-primary)]'
                   : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
               }`}
             >
-              <Repeat className="h-3.5 w-3.5" />
+              <Repeat className="h-4 w-4" />
               <span className="hidden md:inline">{repeatBadgeText ?? 'تكرار'}</span>
             </button>
 
@@ -379,13 +383,13 @@ export function AudioPlayerBar({
               onClick={() => setAudioSettingsOpen(true)}
               aria-label="إعدادات الصوت والخلفية والشاشة"
               title="إعدادات التشغيل في الخلفية وإبقاء الشاشة مضاءة"
-              className={`relative inline-flex items-center justify-center rounded-xl border p-1.5 sm:px-2.5 sm:py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+              className={`relative inline-flex min-h-[40px] min-w-[40px] shrink-0 items-center justify-center rounded-xl border p-2 text-xs font-semibold transition-colors cursor-pointer ${
                 wakeLockStatus === 'active' || settings.wakeLockMode !== 'off'
                   ? 'border-[var(--accent-gold)]/50 bg-[var(--accent-gold)]/12 text-[var(--accent-gold)]'
                   : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
               }`}
             >
-              <Settings className="h-3.5 w-3.5" />
+              <Settings className="h-4 w-4" />
               {wakeLockStatus === 'active' && (
                 <span
                   aria-hidden="true"
@@ -400,7 +404,7 @@ export function AudioPlayerBar({
                 onClick={stopPlayback}
                 aria-label="إيقاف وإغلاق التلاوة الحالية"
                 title="إيقاف"
-                className="rounded-xl p-1.5 text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)] cursor-pointer"
+                className="inline-flex min-h-[40px] min-w-[40px] shrink-0 items-center justify-center rounded-xl p-1.5 text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)] cursor-pointer"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -411,7 +415,7 @@ export function AudioPlayerBar({
               onClick={toggleAudioBarCollapsed}
               aria-label="تصغير المشغل الصوتي"
               title="تصغير المشغل الصوتي إلى كبسولة عائمة"
-              className="inline-flex items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-1.5 text-[var(--text-secondary)] hover:border-[var(--accent-primary)]/45 hover:text-[var(--accent-primary)] transition-colors cursor-pointer"
+              className="inline-flex min-h-[40px] min-w-[40px] shrink-0 items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-2 text-[var(--text-secondary)] hover:border-[var(--accent-primary)]/45 hover:text-[var(--accent-primary)] transition-colors cursor-pointer"
             >
               <ChevronDown className="h-4 w-4" />
             </button>

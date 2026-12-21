@@ -253,7 +253,7 @@ export function QuranReader({
       </div>
 
       {/* Bottom collection pagination */}
-      <div className="flex items-center justify-between pt-2">
+      <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
         <button
           type="button"
           disabled={activeId <= 1}
@@ -261,7 +261,7 @@ export function QuranReader({
             onNavigateCollection(mode, activeId - 1);
             window.scrollTo({ top: 0, behavior: 'smooth' });
           }}
-          className="inline-flex items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-2.5 text-sm font-semibold disabled:opacity-40 hover:border-[var(--accent-primary)]/40 transition-colors cursor-pointer disabled:cursor-not-allowed"
+          className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-2.5 text-sm font-semibold disabled:opacity-40 hover:border-[var(--accent-primary)]/40 transition-colors cursor-pointer disabled:cursor-not-allowed"
         >
           <ChevronRight className="h-4 w-4" />
           <span>{prevLabel}</span>
@@ -274,7 +274,7 @@ export function QuranReader({
             onNavigateCollection(mode, activeId + 1);
             window.scrollTo({ top: 0, behavior: 'smooth' });
           }}
-          className="inline-flex items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-2.5 text-sm font-semibold disabled:opacity-40 hover:border-[var(--accent-primary)]/40 transition-colors cursor-pointer disabled:cursor-not-allowed"
+          className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-2.5 text-sm font-semibold disabled:opacity-40 hover:border-[var(--accent-primary)]/40 transition-colors cursor-pointer disabled:cursor-not-allowed"
         >
           <span>{nextLabel}</span>
           <ChevronLeft className="h-4 w-4" />

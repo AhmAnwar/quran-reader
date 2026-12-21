@@ -14,8 +14,8 @@ export function SurahHeader({ surahNumber }: SurahHeaderProps) {
   const showBismillah = surahNumber !== 1 && surahNumber !== 9;
 
   return (
-    <div className="mb-4 rounded-2xl border border-[var(--accent-gold)]/35 bg-gradient-to-b from-[var(--bg-elevated)] to-[var(--bg-surface)] px-5 py-5 text-center shadow-xs">
-      <div className="inline-flex flex-wrap items-center justify-center gap-2 rounded-full border border-[var(--accent-gold)]/30 bg-[var(--bg-surface)] px-3.5 py-1 text-[11px] font-semibold text-[var(--accent-gold)] mb-2">
+    <div className="mb-4 rounded-2xl border border-[var(--accent-gold)]/35 bg-gradient-to-b from-[var(--bg-elevated)] to-[var(--bg-surface)] px-4 py-4 sm:px-6 sm:py-5 text-center shadow-xs">
+      <div className="inline-flex flex-wrap items-center justify-center gap-2 rounded-full border border-[var(--accent-gold)]/30 bg-[var(--bg-surface)] px-3.5 py-1 text-[11px] font-semibold text-[var(--accent-gold-text)] mb-2">
         <span>السورة {toArabicDigits(meta.number)}</span>
         <span>•</span>
         <span>{revelationLabel}</span>

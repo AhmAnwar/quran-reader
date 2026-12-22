@@ -47,10 +47,10 @@ export function ThematicOverviewPanel({
                 التفصيل الموضوعي لتسهيل الحفظ
               </h3>
               <span
-                title="البقرة وآل عمران والنساء والمائدة والأنعام والأعراف والأنفال والتوبة ويونس وهود ويوسف والرعد وإبراهيم والحجر والنحل"
+                title="البقرة وآل عمران والنساء والمائدة والأنعام والأعراف والأنفال والتوبة ويونس وهود ويوسف والرعد وإبراهيم والحجر والنحل والإسراء"
                 className="inline-flex items-center rounded-md border border-[var(--border-subtle)]/80 bg-[var(--bg-elevated)] px-2 py-0.5 text-[11px] font-semibold text-[var(--accent-primary)]"
               >
-                السور ٢–١٦ • ١٥ سورة
+                السور ٢–١٧ • ١٦ سورة
               </span>
             </div>
             <p className="text-xs text-[var(--text-secondary)]">
@@ -86,7 +86,8 @@ export function ThematicOverviewPanel({
             <strong>سورة التوبة</strong> (١–١٢٩) أو <strong>سورة يونس</strong> (١–١٠٩) أو{' '}
             <strong>سورة هود</strong> (١–١٢٣) أو <strong>سورة يوسف</strong> (١–١١١) أو{' '}
             <strong>سورة الرعد</strong> (١–٤٣) أو <strong>سورة إبراهيم</strong> (١–٥٢) أو{' '}
-            <strong>سورة الحجر</strong> (١–٩٩) أو <strong>سورة النحل</strong> (١–١٢٨) لمعاينة التفصيل الموضوعي الكامل.
+            <strong>سورة الحجر</strong> (١–٩٩) أو <strong>سورة النحل</strong> (١–١٢٨) أو{' '}
+            <strong>سورة الإسراء</strong> (١–١١١) لمعاينة التفصيل الموضوعي الكامل.
           </span>
         </div>
       )}

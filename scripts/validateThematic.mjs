@@ -49,7 +49,8 @@ try {
   assert.ok(dataset.coverage.extractedSurahs.includes(20), 'extractedSurahs must include Taa-Haa (20)');
   assert.ok(dataset.coverage.extractedSurahs.includes(21), 'extractedSurahs must include Al-Anbiyaa (21)');
   assert.ok(dataset.coverage.extractedSurahs.includes(22), 'extractedSurahs must include Al-Hajj (22)');
-  assert.equal(dataset.coverage.extractedSurahs.includes(23), false, 'Al-Muminoon (23) must remain unextracted');
+  assert.ok(dataset.coverage.extractedSurahs.includes(23), 'extractedSurahs must include Al-Muminoon (23)');
+  assert.equal(dataset.coverage.extractedSurahs.includes(24), false, 'An-Noor (24) must remain unextracted');
   assert.equal(dataset.coverage.totalSurahs, 114);
 
   const validColorKeys = new Set(Object.keys(dataset.palette));
@@ -1046,8 +1047,60 @@ try {
     assert.equal(hajjCovered.has(a), true, `Missing Al-Hajj ayah ${a}`);
   }
 
+  // Explicit assertions for Al-Muminoon (23: 1..118 per Madinah Mushaf)
+  const muminoonMeta = surahMap.get(23);
+  assert.ok(
+    muminoonMeta && muminoonMeta.number === 23 && muminoonMeta.numberOfAyahs === 118 && muminoonMeta.startPage === 342,
+    'SURAH_META must confirm Al-Muminoon has 118 ayahs starting on page 342',
+  );
+  const muminoon = dataset.surahs['23'];
+  assert.ok(muminoon, 'Al-Muminoon (23) thematic data must exist');
+  assert.equal(muminoon.surahNumber, 23);
+  assert.equal(muminoon.totalAyahs, 118);
+  assert.ok(Array.isArray(muminoon.sections) && muminoon.sections.length > 0, 'Al-Muminoon sections must be non-empty');
+  assert.equal(muminoon.sections[0].startAyah, 1, 'Al-Muminoon thematic coverage must start at Ayah 1');
+  assert.equal(muminoon.sections.at(-1).endAyah, 118, 'Al-Muminoon thematic coverage must end at Ayah 118');
+
+  let muminoonExpectedStart = 1;
+  const muminoonCovered = new Set();
+  const seenMuminoonIds = new Set();
+  for (const sec of muminoon.sections) {
+    assert.ok(typeof sec.id === 'string' && !seenMuminoonIds.has(sec.id), `Duplicate id in Al-Muminoon: ${sec.id}`);
+    seenMuminoonIds.add(sec.id);
+    assert.ok(validColorKeys.has(sec.colorKey), `Invalid colorKey ${sec.colorKey} in Al-Muminoon ${sec.id}`);
+    assert.equal(
+      sec.startAyah,
+      muminoonExpectedStart,
+      `Continuity gap/jump in Al-Muminoon at ${sec.id}: expected ${muminoonExpectedStart}, got ${sec.startAyah}`,
+    );
+    assert.ok(sec.endAyah >= sec.startAyah && sec.endAyah <= 118, `Out-of-range ayah in Al-Muminoon ${sec.id}`);
+    assert.ok(
+      typeof sec.themeTitle === 'string' && sec.themeTitle.trim().length > 3 && /[\u0600-\u06FF]/.test(sec.themeTitle),
+      `Missing Arabic themeTitle in Al-Muminoon ${sec.id}`,
+    );
+    assert.ok(
+      typeof sec.marginLink === 'string' && sec.marginLink.trim().length > 5 && /[\u0600-\u06FF]/.test(sec.marginLink),
+      `Missing Arabic marginLink in Al-Muminoon ${sec.id}`,
+    );
+    assert.ok(
+      typeof sec.mushafPageStart === 'number' && sec.mushafPageStart >= 342 && sec.mushafPageStart <= 349,
+      `Invalid mushafPageStart in Al-Muminoon ${sec.id}: ${sec.mushafPageStart}`,
+    );
+    for (let a = sec.startAyah; a <= sec.endAyah; a++) {
+      assert.equal(muminoonCovered.has(a), false, `Duplicate/overlapping ayah ${a} in Al-Muminoon`);
+      muminoonCovered.add(a);
+    }
+    muminoonExpectedStart = sec.endAyah + 1;
+  }
+  assert.equal(seenMuminoonIds.size, muminoon.sections.length, 'All Al-Muminoon section IDs must be unique');
+  assert.equal(muminoonExpectedStart - 1, 118, 'Al-Muminoon sequential end must equal 118');
+  assert.equal(muminoonCovered.size, 118, 'Al-Muminoon must cover exactly 118 unique ayahs');
+  for (let a = 1; a <= 118; a++) {
+    assert.equal(muminoonCovered.has(a), true, `Missing Al-Muminoon ayah ${a}`);
+  }
+
   console.log(
-    `✅ [validateThematic] Verified Al-Baqarah (${countsBySurah.get(2)} sections, 1..286), Aal-Imran (${countsBySurah.get(3)} sections, 1..200), An-Nisa (${countsBySurah.get(4)} sections, 1..176), Al-Maidah (${countsBySurah.get(5)} sections, 1..120), Al-An'am (${countsBySurah.get(6)} sections, 1..165), Al-A'raf (${countsBySurah.get(7)} sections, 1..206), Al-Anfal (${countsBySurah.get(8)} sections, 1..75), At-Tawbah (${countsBySurah.get(9)} sections, 1..129), Yunus (${countsBySurah.get(10)} sections, 1..109), Hud (${countsBySurah.get(11)} sections, 1..123), Yusuf (${countsBySurah.get(12)} sections, 1..111), Ar-Ra'd (${countsBySurah.get(13)} sections, 1..43), Ibrahim (${countsBySurah.get(14)} sections, 1..52), Al-Hijr (${countsBySurah.get(15)} sections, 1..99), An-Nahl (${countsBySurah.get(16)} sections, 1..128), Al-Isra (${countsBySurah.get(17)} sections, 1..111), Al-Kahf (${countsBySurah.get(18)} sections, 1..110), Maryam (${countsBySurah.get(19)} sections, 1..98), Taa-Haa (${countsBySurah.get(20)} sections, 1..135), Al-Anbiyaa (${countsBySurah.get(21)} sections, 1..112), and Al-Hajj (${countsBySurah.get(22)} sections, 1..78) continuously with zero gaps or overlaps.`,
+    `✅ [validateThematic] Verified Al-Baqarah (${countsBySurah.get(2)} sections, 1..286), Aal-Imran (${countsBySurah.get(3)} sections, 1..200), An-Nisa (${countsBySurah.get(4)} sections, 1..176), Al-Maidah (${countsBySurah.get(5)} sections, 1..120), Al-An'am (${countsBySurah.get(6)} sections, 1..165), Al-A'raf (${countsBySurah.get(7)} sections, 1..206), Al-Anfal (${countsBySurah.get(8)} sections, 1..75), At-Tawbah (${countsBySurah.get(9)} sections, 1..129), Yunus (${countsBySurah.get(10)} sections, 1..109), Hud (${countsBySurah.get(11)} sections, 1..123), Yusuf (${countsBySurah.get(12)} sections, 1..111), Ar-Ra'd (${countsBySurah.get(13)} sections, 1..43), Ibrahim (${countsBySurah.get(14)} sections, 1..52), Al-Hijr (${countsBySurah.get(15)} sections, 1..99), An-Nahl (${countsBySurah.get(16)} sections, 1..128), Al-Isra (${countsBySurah.get(17)} sections, 1..111), Al-Kahf (${countsBySurah.get(18)} sections, 1..110), Maryam (${countsBySurah.get(19)} sections, 1..98), Taa-Haa (${countsBySurah.get(20)} sections, 1..135), Al-Anbiyaa (${countsBySurah.get(21)} sections, 1..112), Al-Hajj (${countsBySurah.get(22)} sections, 1..78), and Al-Muminoon (${countsBySurah.get(23)} sections, 1..118) continuously with zero gaps or overlaps.`,
   );
 } finally {
   if (fs.existsSync(tmpMeta)) fs.unlinkSync(tmpMeta);

@@ -47,10 +47,10 @@ export function ThematicOverviewPanel({
                 التفصيل الموضوعي لتسهيل الحفظ
               </h3>
               <span
-                title="البقرة وآل عمران والنساء والمائدة والأنعام والأعراف والأنفال والتوبة ويونس وهود ويوسف والرعد وإبراهيم والحجر والنحل والإسراء والكهف ومريم وطه والأنبياء والحج والمؤمنون والنور والفرقان والشعراء والنمل والقصص والعنكبوت"
+                title="البقرة وآل عمران والنساء والمائدة والأنعام والأعراف والأنفال والتوبة ويونس وهود ويوسف والرعد وإبراهيم والحجر والنحل والإسراء والكهف ومريم وطه والأنبياء والحج والمؤمنون والنور والفرقان والشعراء والنمل والقصص والعنكبوت والروم"
                 className="inline-flex items-center rounded-md border border-[var(--border-subtle)]/80 bg-[var(--bg-elevated)] px-2 py-0.5 text-[11px] font-semibold text-[var(--accent-primary)]"
               >
-                السور ٢–٢٩ • ٢٨ سورة
+                السور ٢–٣٠ • ٢٩ سورة
               </span>
             </div>
             <p className="text-xs text-[var(--text-secondary)]">
@@ -93,7 +93,7 @@ export function ThematicOverviewPanel({
             <strong>سورة المؤمنون</strong> (١–١١٨) أو <strong>سورة النور</strong> (١–٦٤) أو{' '}
             <strong>سورة الفرقان</strong> (١–٧٧) أو <strong>سورة الشعراء</strong> (١–٢٢٧) أو{' '}
             <strong>سورة النمل</strong> (١–٩٣) أو <strong>سورة القصص</strong> (١–٨٨) أو{' '}
-            <strong>سورة العنكبوت</strong> (١–٦٩) لمعاينة التفصيل الموضوعي الكامل.
+            <strong>سورة العنكبوت</strong> (١–٦٩) أو <strong>سورة الروم</strong> (١–٦٠) لمعاينة التفصيل الموضوعي الكامل.
           </span>
         </div>
       )}
